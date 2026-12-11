@@ -53,7 +53,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:14px 0 6px}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom,0px)}
 nav a{text-align:center;padding:14px 0;color:var(--mut);text-decoration:none;font-size:13px;border-top:3px solid transparent;margin-top:-1px}
 nav a.on{color:var(--g);font-weight:600;border-top-color:var(--g)}
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast{z-index:60;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.show{opacity:1}
 .back{background:none;border:0;color:var(--mut);min-height:44px;padding:0;cursor:pointer;font-size:15px}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px}
@@ -67,6 +67,9 @@ nav a.on{color:var(--g);font-weight:600;border-top-color:var(--g)}
 .cnav{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
 .cnav .chip{width:56px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.lock{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;padding:calc(24px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px))}
+.lock>div{max-width:480px;margin:0 auto}
+.lock p{margin-top:10px}
 </style>
 </head>
 <body>
@@ -74,6 +77,7 @@ nav a.on{color:var(--g);font-weight:600;border-top-color:var(--g)}
 <section id="v-mana">
   <p class="mut" id="today"></p>
   <h1>Herrega koo</h1>
+  <p class="mut" id="m-trial"></p>
   <div class="hero"><p class="mut">Bu’aa har’aa</p><p class="big" id="m-profit"></p></div>
   <div class="grid">
     <div class="stat"><span class="mut">Galii</span><b class="in" id="m-in"></b></div>
@@ -156,6 +160,19 @@ nav a.on{color:var(--g);font-weight:600;border-top-color:var(--g)}
   <div id="c-list"></div>
 </section>
 </main>
+<div id="lock" class="lock" hidden>
+  <div>
+    <h1>Yeroon bilisaa xumurameera</h1>
+    <p>Ji’a tokkoof bilisaan fayyadamteetta. Itti fufuuf kaffaltii ji’aa kaffali.</p>
+    <p id="l-pay" style="font-weight:600"></p>
+    <p class="mut">Kaffaltee booda koodii ni argatta. Asitti galchi:</p>
+    <input id="l-code" type="text" autocomplete="off" autocapitalize="characters" placeholder="HRG-XXXX-XXXX-XXXX" style="margin-top:10px">
+    <button class="btn in" id="l-go" style="margin-top:10px">Galchi</button>
+    <p class="err" id="l-msg" role="status"></p>
+    <p class="mut" style="margin-top:22px">Galmeen kee hin dhabamne. Back-up gochuu dandeessa:</p>
+    <button class="btn" id="l-bk" style="margin-top:8px">Back-up buusi</button>
+  </div>
+</div>
 <div id="toast" role="status"></div>
 <nav>
   <a href="#mana" data-n="mana">Mana</a>
@@ -167,6 +184,8 @@ nav a.on{color:var(--g);font-weight:600;border-top-color:var(--g)}
 var K='herrega:v1',S={tx:[],debts:[]},DAY=864e5,form={t:'i',cat:''},per='w';
 try{var raw=localStorage.getItem(K);if(raw){var p=JSON.parse(raw);if(p&&p.tx&&p.debts)S=p}}catch(e){}
 function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+if(!S.start){S.start=Date.now();save()}
+if(!S.cfg)S.cfg={trial_days:30,price:'',phone:''};
 function $(i){return document.getElementById(i)}
 function fmt(n){return Math.round(n).toLocaleString('en-US')}
 function birr(n){return fmt(n)+' birrii'}
@@ -308,7 +327,7 @@ $('d-add').onclick=function(){
 $('c-mode').onclick=function(){S.calE=!S.calE;save();syncCal();renderCal()};
 $('c-prev').onclick=function(){calM--;if(calM<0){calM=S.calE?12:11;calY--}renderCal()};
 $('c-next').onclick=function(){calM++;if(calM>(S.calE?12:11)){calM=0;calY++}renderCal()};
-function bmsg(m){$('b-msg').textContent=m}
+function bmsg(m){$('b-msg').textContent=m;toast(m)}
 $('b-exp').onclick=function(){
   try{
     var bl=new Blob([JSON.stringify(S)],{type:'application/json'}),l=document.createElement('a');
@@ -333,6 +352,30 @@ $('b-file').onchange=function(){
   };
   r.readAsText(f);
 };
+var SB='https://zuglzlwtbvdlfpclqton.supabase.co',SK='herrega:v1',S={tx:[],debts:[]},DAY=864e5,form={t:'i',cat:''},per='w';
+function devId(){try{var id=localStorage.getItem('herrega:id');if(!id){id='u'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem('herrega:id',id)}return id}catch(e){return null}}
+function rpc(n,b){return fetch(SB+'/rest/v1/rpc/'+n,{method:'POST',headers:{'Content-Type':'application/json','apikey':SK,'Authorization':'Bearer '+SK},body:JSON.stringify(b)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw j;return j})})}
+function dstr(ms){var d=new Date(ms);return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()}
+function gate(){
+  var c=S.cfg||{},td=+c.trial_days||30,tEnd=S.start+td*DAY,pu=S.paidUntil||0,now=Date.now(),until=Math.max(tEnd,pu),open=now<until;
+  $('lock').hidden=open;
+  $('m-trial').textContent=open?(pu>tEnd?'Premium hanga '+dstr(pu)+' tti.':'Yeroo bilisaa: guyyaa '+Math.ceil((until-now)/DAY)+' hafeera.'):'';
+  $('l-pay').textContent=(c.price?'Kaffaltii: '+c.price+' ji’aaf. ':'')+(c.phone?'Telebirr: '+c.phone+'.':'Lakkoofsa Telebirr argachuuf nu qunnamaa.');
+}
+$('l-go').onclick=function(){
+  var code=$('l-code').value.trim();
+  if(!code){$('l-msg').textContent='Koodii galchi.';return}
+  $('l-msg').textContent='Mirkaneessaa jira...';
+  rpc('redeem_code',{p_id:devId(),p_code:code}).then(function(r){
+    S.paidUntil=r.paid_until;save();$('l-code').value='';$('l-msg').textContent='';gate();toast('Galatoomi! Premium banameera.');
+  }).catch(function(e){
+    $('l-msg').textContent=(e&&e.message==='invalid')?'Koodiin kun sirrii miti ykn duraan fayyadameera.':'Intarneetii sakatta’i, irra deebi’ii yaali.';
+  });
+};
+$('l-bk').onclick=function(){$('b-exp').click()};
+document.addEventListener('visibilitychange',function(){if(!document.hidden)gate()});
+gate();
+rpc('app_config',{}).then(function(c){S.cfg={trial_days:+c.trial_days||30,price:c.price||'',phone:c.phone||'',contact:c.contact||''};save();gate()}).catch(function(){});
 (function(){
   try{
     var id=localStorage.getItem('herrega:id');
