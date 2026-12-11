@@ -366,7 +366,7 @@ $('b-file').onchange=function(){
   };
   r.readAsText(f);
 };
-var SB='https://zuglzlwtbvdlfpclqton.supabase.co',SK='herrega:v1',S={tx:[],debts:[]},DAY=864e5,form={t:'i',cat:''},per='w';
+var SB='https://zuglzlwtbvdlfpclqton.supabase.co',SK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp1Z2x6bHd0YnZkbGZwY2xxdG9uIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5NDMzMDUsImV4cCI6MjExMjUxOTMwNX0.u-u0mA0mMNZac0u_ildr3V-8yaQUnxRWiuh2SKI8RJc';
 function devId(){try{var id=localStorage.getItem('herrega:id');if(!id){id='u'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem('herrega:id',id)}return id}catch(e){return null}}
 function rpc(n,b){return fetch(SB+'/rest/v1/rpc/'+n,{method:'POST',headers:{'Content-Type':'application/json','apikey':SK,'Authorization':'Bearer '+SK},body:JSON.stringify(b)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw j;return j})})}
 function dstr(ms){var d=new Date(ms);return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()}
