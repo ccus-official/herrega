@@ -375,7 +375,7 @@ function gate(){
   $('l-form').hidden=wt;$('l-wait').hidden=!wt;
   if(S.reqStatus==='rejected'&&!wt)$('l-msg').textContent='Gaaffiin kee dhiifameera. Nu qunnamaa, ykn irra deebi’ii ergi.';
   $('m-trial').textContent=open?(pu>tEnd?'Premium hanga '+dstr(pu)+' tti.':'Yeroo bilisaa: guyyaa '+Math.ceil((until-now)/DAY)+' hafeera.'):'';
-  $('l-pay').textContent=(c.price?'Kaffaltii: '+c.price+' ji’aaf. ':'')+(c.phone?'Telebirr: '+c.phone+'.':'Lakkoofsa Telebirr argachuuf nu qunnamaa.');
+  $('l-pay').textContent=(c.price?'Kaffaltii: '+c.price+' ji’aaf. ':'')+(c.phone?'Telebirr: '+c.phone+(c.name?' ('+c.name+')':'')+'.':'Lakkoofsa Telebirr argachuuf nu qunnamaa.');
 }
 $('l-go').onclick=function(){
   var n=$('l-name').value.trim(),p=$('l-ph').value.trim();
@@ -397,7 +397,7 @@ setInterval(pollAccess,15000);
 $('l-bk').onclick=function(){$('b-exp').click()};
 document.addEventListener('visibilitychange',function(){if(!document.hidden){gate();pollAccess()}});
 gate();pollAccess();
-rpc('app_config',{}).then(function(c){S.cfg={trial_days:+c.trial_days||30,price:c.price||'',phone:c.phone||'',contact:c.contact||''};save();gate()}).catch(function(){});
+rpc('app_config',{}).then(function(c){S.cfg={trial_days:+c.trial_days||30,price:c.price||'',phone:c.phone||'',name:c.pay_name||'',contact:c.contact||''};save();gate()}).catch(function(){});
 (function(){
   try{
     var id=localStorage.getItem('herrega:id');
