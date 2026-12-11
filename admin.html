@@ -1,206 +1,84 @@
 <!DOCTYPE html>
 <html lang="om">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="robots" content="noindex" />
-  <title>Smart OCR Admin</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-  <style>body { font-family: Arial, sans-serif; }</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Herrega - To’annoo</title>
+<style>
+:root{--bg:#F2F5F1;--card:#fff;--ink:#14201A;--mut:#5C6A62;--line:#DCE3DD;--g:#17613F;--r:#A83A2B;--ff:"Segoe UI",system-ui,sans-serif;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0F1713;--card:#17211B;--ink:#EAF1EC;--mut:#93A39A;--line:#27342C;--g:#5CC38D;--r:#F0907F;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ff);font-size:16px;line-height:1.5}
+main{max-width:520px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:22px;margin:0 0 4px}
+.mut{color:var(--mut);font-size:14px}
+input,button{font:inherit;color:inherit;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;width:100%}
+button{font-weight:600;cursor:pointer;background:var(--g);border-color:var(--g);color:var(--bg);margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font-size:26px;font-weight:600}
+.err{color:var(--r);font-size:14px;min-height:20px;margin-top:8px}
+.row{display:grid;grid-template-columns:1.2fr 1.6fr .6fr .6fr;gap:6px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.row.h{color:var(--mut);font-size:12px;border-top:0}
+h2{font-size:16px;margin:22px 0 4px}
+</style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen pb-16">
+<body>
+<main>
+  <h1>To’annoo app</h1>
+  <p class="mut">Fayyadamtoota Herrega Daldalaa.</p>
 
-  <header class="bg-indigo-950 text-white p-4 flex justify-between items-center">
-    <h1 class="font-bold text-lg">🛡️ Smart OCR Admin</h1>
-    <button id="logoutBtn" type="button" class="hidden bg-slate-900 border border-indigo-400 px-3 py-2 rounded-lg text-xs">Ba’i</button>
-  </header>
+  <div id="login">
+    <label for="k" class="mut" style="display:block;margin:16px 0 6px">Jecha iccitii</label>
+    <input id="k" type="password" autocomplete="off" placeholder="xxxx-xxxx-xxxx-xxxx">
+    <button id="go">Ilaali</button>
+  </div>
+  <p class="err" id="err" role="status"></p>
 
-  <main class="max-w-2xl mx-auto p-4 space-y-4">
-
-    <section id="loginBox" class="bg-white rounded-2xl shadow p-5 space-y-3">
-      <h2 class="font-bold">Seeni</h2>
-      <input id="email" type="email" placeholder="Email" class="w-full border rounded-lg p-3" />
-      <input id="pass" type="password" placeholder="Password" class="w-full border rounded-lg p-3" />
-      <button id="loginBtn" type="button" class="w-full bg-indigo-700 text-white p-3 rounded-lg font-bold">Seeni</button>
-      <p id="loginMsg" class="text-sm text-rose-600 font-semibold"></p>
-    </section>
-
-    <div id="dash" class="hidden space-y-4">
-      <section class="bg-white rounded-2xl shadow p-5 space-y-2">
-        <h2 class="font-bold">Telebirr</h2>
-        <input id="setPhone" placeholder="Phone" class="w-full border rounded-lg p-2 text-sm" />
-        <input id="setOwner" placeholder="Receiver" class="w-full border rounded-lg p-2 text-sm" />
-        <button id="saveSettingsBtn" type="button" class="bg-indigo-700 text-white px-3 py-2 rounded-lg text-xs font-bold">Olkaa’i</button>
-      </section>
-
-      <section class="bg-white rounded-2xl shadow p-5 space-y-2">
-        <h2 class="font-bold">Plans <span class="text-xs font-normal text-slate-500">(maqaa, credit, ETB, active)</span></h2>
-        <div id="planList" class="space-y-1"></div>
-      </section>
-
-      <section class="bg-white rounded-2xl shadow p-5 space-y-2">
-        <h2 class="font-bold">Credit kenni / hir’isi <span class="text-xs font-normal text-slate-500">(hir’isuuf − galchi)</span></h2>
-        <div class="grid grid-cols-3 gap-2">
-          <input id="grantEmail" placeholder="Koodii ykn email" class="col-span-2 border rounded-lg p-2 text-sm" />
-          <input id="grantAmount" type="number" placeholder="10" class="border rounded-lg p-2 text-sm" />
-        </div>
-        <button id="grantBtn" type="button" class="bg-indigo-700 text-white px-3 py-2 rounded-lg text-xs font-bold">Raawwadhu</button>
-      </section>
-
-      <section class="bg-white rounded-2xl shadow p-5 space-y-3">
-        <div class="flex justify-between items-center">
-          <h2 class="font-bold">Transactions: <span id="txCount">0</span></h2>
-          <button id="refreshBtn" type="button" class="bg-slate-200 px-3 py-2 rounded-lg text-xs font-bold">🔄</button>
-        </div>
-        <div id="txList" class="space-y-3"></div>
-      </section>
+  <div id="out" hidden>
+    <div class="grid">
+      <div class="stat"><span class="mut">Fayyadamtoota</span><b id="s-total"></b></div>
+      <div class="stat"><span class="mut">Har’a</span><b id="s-today"></b></div>
+      <div class="stat"><span class="mut">Guyyaa 7 keessa</span><b id="s-week"></b></div>
+      <div class="stat"><span class="mut">Galmee qaban</span><b id="s-data"></b></div>
+      <div class="stat"><span class="mut">Galmee waliigalaa</span><b id="s-tx"></b></div>
+      <div class="stat"><span class="mut">Liqii waliigalaa</span><b id="s-debts"></b></div>
     </div>
-  </main>
-
-  <script>
-    'use strict';
-
-    // Same values as in index.html (Supabase > Project Settings > API)
-    const SUPABASE_URL = 'https://YOUR-PROJECT.supabase.co';
-    const SUPABASE_ANON_KEY = 'YOUR-ANON-KEY';
-    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-    const $ = id => document.getElementById(id);
-    let settings = { telebirr_phone: '', telebirr_owner: '' };
-
-    function el(tag, cls, text) {
-      const e = document.createElement(tag);
-      if (cls) e.className = cls;
-      if (text !== undefined) e.textContent = text;
-      return e;
-    }
-
-    async function call(fn, args) {
-      const { error } = await sb.rpc(fn, args);
-      if (error) { alert(error.message); return false; }
-      return true;
-    }
-
-    // ---- Login ----
-    $('loginBtn').onclick = async () => {
-      const email = $('email').value.trim(), password = $('pass').value;
-      if (!email || !password) { $('loginMsg').textContent = 'Email fi password galchi.'; return; }
-      $('loginMsg').textContent = '';
-      const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) $('loginMsg').textContent = error.message;
-      else $('pass').value = '';
-    };
-    $('logoutBtn').onclick = () => sb.auth.signOut();
-
-    async function route(session) {
-      const user = session?.user;
-      let admin = false;
-      if (user && !user.is_anonymous) {
-        const { data } = await sb.rpc('is_admin');
-        admin = data === true;
-        if (!admin) {
-          $('loginMsg').textContent = 'Account kun admin miti.';
-          await sb.auth.signOut();
-          return;
-        }
-      }
-      $('loginBox').classList.toggle('hidden', admin);
-      $('dash').classList.toggle('hidden', !admin);
-      $('logoutBtn').classList.toggle('hidden', !admin);
-      if (admin) await render();
-    }
-
-    // ---- Dashboard ----
-    async function render() {
-      const { data } = await sb.from('settings').select('*').eq('id', 1).maybeSingle();
-      if (data) settings = data;
-      $('setPhone').value = settings.telebirr_phone;
-      $('setOwner').value = settings.telebirr_owner;
-      await renderPlans();
-      await renderTransactions();
-    }
-
-    $('saveSettingsBtn').onclick = async () => {
-      if (await call('admin_save_settings', { p_phone: $('setPhone').value.trim(), p_owner: $('setOwner').value.trim() })) alert('✔');
-    };
-
-    $('grantBtn').onclick = async () => {
-      if (await call('admin_grant', { p_email: $('grantEmail').value, p_credits: Number($('grantAmount').value) })) {
-        $('grantAmount').value = '';
-        alert('✔');
-      }
-    };
-
-    async function renderPlans() {
-      const { data } = await sb.from('plans').select('*').order('sort');
-      const box = $('planList');
-      box.innerHTML = '';
-      (data || []).concat([{ id: null, name: '', credits: 10, price_etb: 50, active: true }]).forEach(pl => {
-        const row = el('div', 'grid grid-cols-5 gap-1 items-center text-xs');
-        const field = (v, type) => {
-          const i = el('input', 'border rounded p-1 w-full');
-          i.type = type; i.value = v;
-          return i;
-        };
-        const name = field(pl.name, 'text'), cr = field(pl.credits, 'number'), pr = field(pl.price_etb, 'number');
-        const act = el('input');
-        act.type = 'checkbox'; act.checked = pl.active;
-        const save = el('button', 'bg-indigo-700 text-white rounded p-1', pl.id ? '💾' : '➕');
-        save.type = 'button';
-        save.onclick = async () => {
-          if (await call('admin_save_plan', {
-            p_id: pl.id, p_name: name.value.trim(), p_credits: Number(cr.value),
-            p_price: Number(pr.value), p_active: act.checked
-          })) renderPlans();
-        };
-        row.append(name, cr, pr, act, save);
-        box.appendChild(row);
-      });
-    }
-
-    async function renderTransactions() {
-      const { data, error } = await sb.rpc('admin_transactions');
-      const list = data || [];
-      $('txCount').textContent = list.length;
-      const box = $('txList');
-      box.innerHTML = '';
-      if (error || !list.length) {
-        box.textContent = error ? error.message : 'Kaffaltiin hin jiru.';
-        return;
-      }
-      list.forEach(t => {
-        const card = el('div', 'border rounded-xl p-4 bg-slate-50 space-y-2');
-        const head = el('div');
-        head.append(
-          el('strong', '', t.tx_ref),
-          el('span', 'text-xs ml-2 font-semibold', t.status)
-        );
-        const granted = t.credits_granted != null ? ` → ${t.credits_granted}` : '';
-        head.append(el('p', 'text-xs text-slate-600 mt-1',
-          `${t.email} • ${t.credits_requested}${granted} Credits • ${t.price_etb} ETB • ${new Date(t.created_at).toLocaleString()}`));
-        card.appendChild(head);
-        if (t.status === 'pending') {
-          const row = el('div', 'flex gap-2');
-          const ok = el('button', 'bg-emerald-600 text-white px-3 py-2 rounded-lg text-xs font-bold', '✅ Mirkaneessi');
-          ok.type = 'button';
-          ok.onclick = async () => {
-            const n = prompt('Credit hanga kennamu:', t.credits_requested);
-            if (n === null) return;
-            if (await call('approve_tx', { p_id: t.id, p_credits: Number(n) })) renderTransactions();
-          };
-          const no = el('button', 'bg-rose-600 text-white px-3 py-2 rounded-lg text-xs font-bold', '❌ Didi');
-          no.type = 'button';
-          no.onclick = async () => { if (await call('reject_tx', { p_id: t.id })) renderTransactions(); };
-          row.append(ok, no);
-          card.appendChild(row);
-        }
-        box.appendChild(card);
-      });
-    }
-    $('refreshBtn').onclick = renderTransactions;
-
-    sb.auth.onAuthStateChange((_e, s) => setTimeout(() => route(s), 0));
-  </script>
+    <h2>Tarree</h2>
+    <p class="mut">Dhiyeenyatti fayyadaman dura.</p>
+    <div class="row h"><span>ID</span><span>Yeroo dhumaa</span><span>Galmee</span><span>Liqii</span></div>
+    <div id="rows"></div>
+    <button id="re">Haaromsi</button>
+  </div>
+</main>
+<script>
+var URL_='https://zuglzlwtbvdlfpclqton.supabase.co',
+    KEY_='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp1Z2x6bHd0YnZkbGZwY2xxdG9uIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5NDMzMDUsImV4cCI6MjExMjUxOTMwNX0.u-u0mA0mMNZac0u_ildr3V-8yaQUnxRWiuh2SKI8RJc',
+    pass='';
+function $(i){return document.getElementById(i)}
+function fmtDate(s){var d=new Date(s);return d.getDate()+'/'+(d.getMonth()+1)+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+function load(){
+  $('err').textContent='';
+  fetch(URL_+'/rest/v1/rpc/admin_stats',{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY_,'Authorization':'Bearer '+KEY_},body:JSON.stringify({p_key:pass})})
+  .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})})
+  .then(function(x){
+    if(!x.ok){$('err').textContent='Jechi iccitii dogoggora.';pass='';$('out').hidden=true;$('login').hidden=false;return}
+    var d=x.j;
+    $('login').hidden=true;$('out').hidden=false;
+    $('s-total').textContent=d.total;$('s-today').textContent=d.today;$('s-week').textContent=d.week;
+    $('s-data').textContent=d.with_data;$('s-tx').textContent=d.tx;$('s-debts').textContent=d.debts;
+    var box=$('rows');box.textContent='';
+    d.rows.forEach(function(r){
+      var row=document.createElement('div');row.className='row';
+      [r.id,fmtDate(r.last),r.tx,r.debts].forEach(function(v){var s=document.createElement('span');s.textContent=v;row.appendChild(s)});
+      box.appendChild(row);
+    });
+  })
+  .catch(function(){$('err').textContent='Intarneetii sakatta’i, irra deebi’ii yaali.'});
+}
+$('go').onclick=function(){pass=$('k').value.trim();$('k').value='';if(!pass){$('err').textContent='Jecha iccitii galchi.';return}load()};
+$('re').onclick=load;
+</script>
 </body>
 </html>
