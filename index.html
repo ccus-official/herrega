@@ -165,10 +165,22 @@ nav a.on{color:var(--g);font-weight:600;border-top-color:var(--g)}
     <h1>Yeroon bilisaa xumurameera</h1>
     <p>Ji’a tokkoof bilisaan fayyadamteetta. Itti fufuuf kaffaltii ji’aa kaffali.</p>
     <p id="l-pay" style="font-weight:600"></p>
-    <p class="mut">Kaffaltee booda koodii ni argatta. Asitti galchi:</p>
-    <input id="l-code" type="text" autocomplete="off" autocapitalize="characters" placeholder="HRG-XXXX-XXXX-XXXX" style="margin-top:10px">
-    <button class="btn in" id="l-go" style="margin-top:10px">Galchi</button>
+    <div id="l-form">
+    <p class="mut">Kaffaltee booda, odeeffannoo kana galchii gaaffii ergi. Admin yeroo mirkaneessu app ofumaan banama.</p>
+    <label for="l-name">Maqaa</label>
+    <input id="l-name" type="text" autocomplete="name">
+    <label for="l-ph">Lakkoofsa bilbilaa (kaffaltii Telebirr irraa)</label>
+    <input id="l-ph" type="tel" inputmode="tel">
+    <label for="l-ref">Lakkoofsa mirkaneessaa Telebirr (hin dirqamu)</label>
+    <input id="l-ref" type="text" autocomplete="off">
+    <button class="btn in" id="l-go" style="margin-top:14px">Gaaffii ergi</button>
     <p class="err" id="l-msg" role="status"></p>
+    </div>
+    <div id="l-wait" hidden>
+      <p style="font-weight:600;margin-top:16px">Gaaffiin kee ergameera.</p>
+      <p class="mut">Admin mirkaneessuu eegi. Mirkanaa’ee yeroo, app ofumaan banama.</p>
+      <button class="btn" id="l-re" style="margin-top:10px">Irra deebi’ii ergi</button>
+    </div>
     <p class="mut" style="margin-top:22px">Galmeen kee hin dhabamne. Back-up gochuu dandeessa:</p>
     <button class="btn" id="l-bk" style="margin-top:8px">Back-up buusi</button>
   </div>
@@ -359,22 +371,32 @@ function dstr(ms){var d=new Date(ms);return d.getDate()+'/'+(d.getMonth()+1)+'/'
 function gate(){
   var c=S.cfg||{},td=+c.trial_days||30,tEnd=S.start+td*DAY,pu=S.paidUntil||0,now=Date.now(),until=Math.max(tEnd,pu),open=now<until;
   $('lock').hidden=open;
+  var wt=!!S.reqSent&&S.reqStatus!=='rejected';
+  $('l-form').hidden=wt;$('l-wait').hidden=!wt;
+  if(S.reqStatus==='rejected'&&!wt)$('l-msg').textContent='Gaaffiin kee dhiifameera. Nu qunnamaa, ykn irra deebi’ii ergi.';
   $('m-trial').textContent=open?(pu>tEnd?'Premium hanga '+dstr(pu)+' tti.':'Yeroo bilisaa: guyyaa '+Math.ceil((until-now)/DAY)+' hafeera.'):'';
   $('l-pay').textContent=(c.price?'Kaffaltii: '+c.price+' ji’aaf. ':'')+(c.phone?'Telebirr: '+c.phone+'.':'Lakkoofsa Telebirr argachuuf nu qunnamaa.');
 }
 $('l-go').onclick=function(){
-  var code=$('l-code').value.trim();
-  if(!code){$('l-msg').textContent='Koodii galchi.';return}
-  $('l-msg').textContent='Mirkaneessaa jira...';
-  rpc('redeem_code',{p_id:devId(),p_code:code}).then(function(r){
-    S.paidUntil=r.paid_until;save();$('l-code').value='';$('l-msg').textContent='';gate();toast('Galatoomi! Premium banameera.');
-  }).catch(function(e){
-    $('l-msg').textContent=(e&&e.message==='invalid')?'Koodiin kun sirrii miti ykn duraan fayyadameera.':'Intarneetii sakatta’i, irra deebi’ii yaali.';
-  });
+  var n=$('l-name').value.trim(),p=$('l-ph').value.trim();
+  if(n.length<2||p.length<5){$('l-msg').textContent='Maqaa fi lakkoofsa bilbilaa galchi.';return}
+  $('l-msg').textContent='Ergaa jira...';
+  rpc('request_access',{p_id:devId(),p_name:n,p_phone:p,p_ref:$('l-ref').value.trim()}).then(function(){
+    S.reqSent=Date.now();S.reqStatus='';save();$('l-msg').textContent='';gate();
+  }).catch(function(){$('l-msg').textContent='Erguun hin danda’amne. Intarneetii sakatta’i, irra deebi’ii yaali.'});
 };
+$('l-re').onclick=function(){S.reqSent=0;S.reqStatus='';save();gate()};
+function pollAccess(){
+  if($('lock').hidden)return;
+  rpc('check_access',{p_id:devId()}).then(function(r){
+    if(r.paid_until&&r.paid_until>(S.paidUntil||0)){S.paidUntil=r.paid_until;save();gate();toast('Galatoomi! Premium banameera.')}
+    else if(r.status==='rejected'&&S.reqStatus!=='rejected'){S.reqStatus='rejected';save();gate()}
+  }).catch(function(){});
+}
+setInterval(pollAccess,15000);
 $('l-bk').onclick=function(){$('b-exp').click()};
-document.addEventListener('visibilitychange',function(){if(!document.hidden)gate()});
-gate();
+document.addEventListener('visibilitychange',function(){if(!document.hidden){gate();pollAccess()}});
+gate();pollAccess();
 rpc('app_config',{}).then(function(c){S.cfg={trial_days:+c.trial_days||30,price:c.price||'',phone:c.phone||'',contact:c.contact||''};save();gate()}).catch(function(){});
 (function(){
   try{
