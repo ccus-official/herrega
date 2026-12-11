@@ -46,14 +46,9 @@ h2{font-size:16px;margin:22px 0 4px}
       <div class="stat"><span class="mut">Liqii waliigalaa</span><b id="s-debts"></b></div>
       <div class="stat"><span class="mut">Kaffalaa jiran</span><b id="s-paid"></b></div>
     </div>
-    <h2>Koodii haaraa</h2>
-    <p class="mut">Daldaltichi kaffalee booda koodii ni kenna.</p>
-    <input id="c-note" type="text" placeholder="Maqaa daldaltichaa" style="margin-top:8px">
-    <select id="c-days" style="margin-top:8px;width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;font:inherit"><option value="30">Ji’a 1</option><option value="90">Ji’a 3</option><option value="365">Waggaa 1</option></select>
-    <button id="c-new">Koodii uumi</button>
-    <p id="c-out" style="font-size:24px;font-weight:600;letter-spacing:1px;margin-top:10px;word-break:break-all"></p>
-    <h2>Koodiiwwan</h2>
-    <div id="c-list"></div>
+    <h2>Gaaffiiwwan</h2>
+    <p class="mut">Kaffaltii Telebirr kee keessatti mirkaneeffadhu, achiin booda mirkaneessi.</p>
+    <div id="q-list"></div>
     <h2>Tarree</h2>
     <p class="mut">Dhiyeenyatti fayyadaman dura.</p>
     <div class="row h"><span>ID</span><span>Yeroo dhumaa</span><span>Galmee</span><span>Liqii</span></div>
@@ -77,11 +72,23 @@ function load(){
     $('login').hidden=true;$('out').hidden=false;
     $('s-total').textContent=d.total;$('s-today').textContent=d.today;$('s-week').textContent=d.week;
     $('s-paid').textContent=d.paid;$('s-data').textContent=d.with_data;$('s-tx').textContent=d.tx;$('s-debts').textContent=d.debts;
-    var cl=$('c-list');cl.textContent='';
-    d.codes.forEach(function(c){
-      var row=document.createElement('div');row.className='row';row.style.gridTemplateColumns='1.6fr 1fr 1.4fr';
-      [(c.note||'-')+' ('+c.days+'g)',fmtDate(c.created),c.used?'Fayyadame '+fmtDate(c.used):'Hin fayyadamne'].forEach(function(v){var s=document.createElement('span');s.textContent=v;row.appendChild(s)});
-      cl.appendChild(row);
+    var ql=$('q-list');ql.textContent='';
+    if(!d.requests.length){var em=document.createElement('p');em.className='mut';em.textContent='Gaaffiin hin jiru.';ql.appendChild(em)}
+    d.requests.forEach(function(q){
+      var bx=document.createElement('div');bx.style.cssText='border-top:1px solid var(--line);padding:10px 0';
+      var t=document.createElement('div');t.style.fontWeight='600';t.textContent=q.name+' - '+q.phone;bx.appendChild(t);
+      var m=document.createElement('div');m.className='mut';
+      m.textContent=fmtDate(q.created)+(q.ref?' · Ref: '+q.ref:'')+(q.status==='approved'?' · Mirkanaa’e (guyyaa '+q.days+')':q.status==='rejected'?' · Dhiifame':'');
+      bx.appendChild(m);
+      if(q.status==='pending'){
+        var sel=document.createElement('select');
+        sel.style.cssText='width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;font:inherit;margin-top:8px';
+        [['30','Ji’a 1'],['90','Ji’a 3'],['365','Waggaa 1']].forEach(function(o){var op=document.createElement('option');op.value=o[0];op.textContent=o[1];sel.appendChild(op)});
+        bx.appendChild(sel);
+        var ok=document.createElement('button');ok.textContent='Mirkaneessi';ok.onclick=function(){decide(q.id,'approve',+sel.value)};bx.appendChild(ok);
+        var no=document.createElement('button');no.textContent='Dhiisi';no.style.cssText='background:var(--card);color:var(--r);border-color:var(--line)';no.onclick=function(){decide(q.id,'reject',0)};bx.appendChild(no);
+      }
+      ql.appendChild(bx);
     });
     var box=$('rows');box.textContent='';
     d.rows.forEach(function(r){
@@ -94,13 +101,12 @@ function load(){
 }
 $('go').onclick=function(){pass=$('k').value.trim();$('k').value='';if(!pass){$('err').textContent='Jecha iccitii galchi.';return}load()};
 $('re').onclick=load;
-$('c-new').onclick=function(){
+function decide(id,action,days){
   $('err').textContent='';
-  fetch(URL_+'/rest/v1/rpc/admin_new_code',{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY_,'Authorization':'Bearer '+KEY_},body:JSON.stringify({p_key:pass,p_days:+$('c-days').value,p_note:$('c-note').value.trim()})})
-  .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})})
-  .then(function(x){if(!x.ok){$('err').textContent='Koodii uumuun hin danda’amne.';return}$('c-out').textContent=x.j;$('c-note').value='';load()})
-  .catch(function(){$('err').textContent='Intarneetii sakatta’i.'});
-};
+  fetch(URL_+'/rest/v1/rpc/admin_decide',{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY_,'Authorization':'Bearer '+KEY_},body:JSON.stringify({p_key:pass,p_id:id,p_action:action,p_days:days})})
+  .then(function(r){if(!r.ok)throw 0;load()})
+  .catch(function(){$('err').textContent='Raawwachuun hin danda’amne.'});
+}
 </script>
 </body>
 </html>
