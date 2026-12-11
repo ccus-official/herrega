@@ -46,6 +46,16 @@ h2{font-size:16px;margin:22px 0 4px}
       <div class="stat"><span class="mut">Liqii waliigalaa</span><b id="s-debts"></b></div>
       <div class="stat"><span class="mut">Kaffalaa jiran</span><b id="s-paid"></b></div>
     </div>
+    <h2>Kaffaltii Telebirr</h2>
+    <p class="mut">Daldaltoonni fuula cufamee irratti kana arga.</p>
+    <label for="cf-name" class="mut" style="display:block;margin:10px 0 6px">Maqaa</label>
+    <input id="cf-name" type="text">
+    <label for="cf-ph" class="mut" style="display:block;margin:10px 0 6px">Lakkoofsa Telebirr</label>
+    <input id="cf-ph" type="tel" inputmode="tel">
+    <label for="cf-pr" class="mut" style="display:block;margin:10px 0 6px">Gatii ji’aa (fkn 100 birrii)</label>
+    <input id="cf-pr" type="text">
+    <button id="cf-save">Olkaa’i</button>
+    <p class="mut" id="cf-msg" role="status" style="margin-top:6px"></p>
     <h2>Gaaffiiwwan</h2>
     <p class="mut">Kaffaltii Telebirr kee keessatti mirkaneeffadhu, achiin booda mirkaneessi.</p>
     <div id="q-list"></div>
@@ -72,6 +82,7 @@ function load(){
     $('login').hidden=true;$('out').hidden=false;
     $('s-total').textContent=d.total;$('s-today').textContent=d.today;$('s-week').textContent=d.week;
     $('s-paid').textContent=d.paid;$('s-data').textContent=d.with_data;$('s-tx').textContent=d.tx;$('s-debts').textContent=d.debts;
+    if(!cfLoaded){var cf=d.config||{};$('cf-name').value=cf.pay_name||'';$('cf-ph').value=cf.phone||'';$('cf-pr').value=cf.price||'';cfLoaded=true}
     var ql=$('q-list');ql.textContent='';
     if(!d.requests.length){var em=document.createElement('p');em.className='mut';em.textContent='Gaaffiin hin jiru.';ql.appendChild(em)}
     d.requests.forEach(function(q){
@@ -101,6 +112,13 @@ function load(){
 }
 $('go').onclick=function(){pass=$('k').value.trim();$('k').value='';if(!pass){$('err').textContent='Jecha iccitii galchi.';return}load()};
 $('re').onclick=load;
+var cfLoaded=false;
+$('cf-save').onclick=function(){
+  $('cf-msg').textContent='';
+  fetch(URL_+'/rest/v1/rpc/admin_set_config',{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY_,'Authorization':'Bearer '+KEY_},body:JSON.stringify({p_key:pass,p_phone:$('cf-ph').value,p_name:$('cf-name').value,p_price:$('cf-pr').value})})
+  .then(function(r){if(!r.ok)throw 0;$('cf-msg').textContent='Olkaa’ameera.'})
+  .catch(function(){$('cf-msg').textContent='Olkaa’uun hin danda’amne.'});
+};
 function decide(id,action,days){
   $('err').textContent='';
   fetch(URL_+'/rest/v1/rpc/admin_decide',{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY_,'Authorization':'Bearer '+KEY_},body:JSON.stringify({p_key:pass,p_id:id,p_action:action,p_days:days})})
