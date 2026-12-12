@@ -52,9 +52,7 @@ label{display:block;font-size:14px;font-weight:600;color:var(--mut);margin:16px 
 .chip{min-height:46px;border-radius:999px;border:1.5px solid transparent;background:var(--chip);cursor:pointer;font-weight:600;transition:background .15s,color .15s}
 .chip[aria-pressed="true"]{background:var(--g);color:var(--on-g)}
 .err{color:var(--r);font-size:14px;min-height:20px;margin-top:4px}
-#m-list,#c-list,#k-list,#d-list,#m-stock{background:var(--card);border-radius:20px;box-shadow:var(--sh);padding:2px 18px}
-#m-stock:empty{display:none}
-#m-stock{margin-top:0}
+#m-list,#c-list,#k-list,#d-list{background:var(--card);border-radius:20px;box-shadow:var(--sh);padding:2px 18px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-top:1px solid var(--line)}
 .row:first-child{border-top:0}
 .row small{display:block;color:var(--mut);font-size:13px}
@@ -108,9 +106,6 @@ nav a.on{color:var(--g);background:var(--gbg)}
     <button class="btn in" data-add="i">Galii dabaluu</button>
     <button class="btn out" data-add="e">Baasii dabaluu</button>
   </div>
-  <h2 id="m-sh" hidden>Kuusaa (meeshaa hafe)</h2>
-  <div id="m-stock"></div>
-  <button class="btn" id="m-kl" hidden style="margin-top:10px;min-height:44px">Bitame, gurgurame fi hafe addaan ilaali</button>
   <h2>Galmee dhiyoo</h2>
   <div id="m-list"></div>
   <h2>Back-up</h2>
@@ -121,7 +116,6 @@ nav a.on{color:var(--g);background:var(--gbg)}
   </div>
   <input id="b-file" type="file" accept=".json,application/json" hidden>
   <p class="mut" id="b-msg" role="status" style="margin-top:8px;min-height:20px"></p>
-  <p class="mut" style="margin-top:22px">Odeeffannoon kee (qarshii, maqaa, meeshaa) telefoonii kee irra qofa kuufama. App kun lakkoofsa galmee fi yeroo itti fayyadamte qofa ni ergata, namoota meeqa akka fayyadaman beekuuf. App kun intarneetii malee hojjeta.</p>
 </section>
 
 <section id="v-add" hidden>
@@ -334,11 +328,6 @@ function renderMana(){
     h+='<div class="row"><div><span>'+esc(x.cat)+'</span><small>'+when+(itemSub(x)?' · '+esc(itemSub(x)):'')+(x.note?' · '+esc(x.note):'')+'</small></div>'+
     '<div style="display:flex;align-items:center;gap:4px"><b class="'+(x.t==='i'?'in':'out')+'">'+(x.t==='i'?'+ ':'- ')+fmt(x.amt)+'</b><button class="del" data-del="'+x.id+'">Haqi</button></div></div>';
   });
-  var sl=stockList(),sh='';
-  sl.forEach(function(o){
-    sh+='<div class="row"><div><span>'+esc(o.name)+'</span>'+(o.q<0?'<small>Hanga gurgurte bitate caala. Galmee sirreessi.</small>':'')+'</div><b class="'+(o.q<0?'out':'in')+'">'+nq(o.q)+' '+esc(unitLbl(o.unit))+'</b></div>';
-  });
-  $('m-stock').innerHTML=sh;$('m-sh').hidden=!sl.length;$('m-kl').hidden=!sl.length;
   $('m-list').innerHTML=h||'<p class="empty">Galmee hin jiru. Gurgurtaa jalqabaa galchi.</p>';
 }
 
@@ -516,7 +505,6 @@ rpc('app_config',{}).then(function(c){S.cfg={trial_days:+c.trial_days||30,price:
 $('k-b').onclick=function(){kt='b';renderKuusaa()};
 $('k-g').onclick=function(){kt='g';renderKuusaa()};
 $('k-h').onclick=function(){kt='h';renderKuusaa()};
-$('m-kl').onclick=function(){location.hash='#kuusaa'};
 window.addEventListener('hashchange',route);
 route();
 </script>
