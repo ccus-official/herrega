@@ -19,7 +19,7 @@ button{font-weight:600;cursor:pointer;background:var(--g);border-color:var(--g);
 .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .stat b{display:block;font-size:26px;font-weight:600}
 .err{color:var(--r);font-size:14px;min-height:20px;margin-top:8px}
-.row{display:grid;grid-template-columns:1.2fr 1.6fr .6fr .6fr;gap:6px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.row{display:grid;grid-template-columns:1.4fr 1.3fr .6fr 1fr;gap:6px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
 .row.h{color:var(--mut);font-size:12px;border-top:0}
 h2{font-size:16px;margin:22px 0 4px}
 </style>
@@ -61,7 +61,7 @@ h2{font-size:16px;margin:22px 0 4px}
     <div id="q-list"></div>
     <h2>Tarree</h2>
     <p class="mut">Dhiyeenyatti fayyadaman dura.</p>
-    <div class="row h"><span>ID</span><span>Yeroo dhumaa</span><span>Galmee</span><span>Liqii</span></div>
+    <div class="row h"><span>Maqaa</span><span>Yeroo dhumaa</span><span>Galmee</span><span>Kaffalame hanga</span></div>
     <div id="rows"></div>
     <button id="re">Haaromsi</button>
   </div>
@@ -104,7 +104,7 @@ function load(){
     var box=$('rows');box.textContent='';
     d.rows.forEach(function(r){
       var row=document.createElement('div');row.className='row';
-      [r.id,fmtDate(r.last),r.tx,r.debts].forEach(function(v){var s=document.createElement('span');s.textContent=v;row.appendChild(s)});
+      [r.name||r.id,fmtDate(r.last),r.tx,(r.paid_until&&new Date(r.paid_until)>new Date())?fmtDate(r.paid_until):'-'].forEach(function(v){var s=document.createElement('span');s.textContent=v;row.appendChild(s)});
       box.appendChild(row);
     });
   })
