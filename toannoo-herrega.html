@@ -51,6 +51,8 @@ h2{font-size:16px;margin:22px 0 4px}
     <input id="cf-ph" type="tel" inputmode="tel">
     <label for="cf-pr" class="mut" style="display:block;margin:10px 0 6px">Gatii ji’aa (fkn 100 birrii)</label>
     <input id="cf-pr" type="text">
+    <label for="cf-td" class="mut" style="display:block;margin:10px 0 6px">Guyyaa bilisaa (guyyaa meeqa)</label>
+    <input id="cf-td" type="number" inputmode="numeric" min="1" max="365" placeholder="30">
     <button id="cf-save">Olkaa’i</button>
     <p class="mut" id="cf-msg" role="status" style="margin-top:6px"></p>
     <h2>Gaaffiiwwan</h2>
@@ -78,7 +80,7 @@ function load(){
     var d=x.j;
     $('login').hidden=true;$('out').hidden=false;
     $('s-total').textContent=d.total;$('s-paid').textContent=d.paid;$('s-unpaid').textContent=Math.max(0,d.total-d.paid);
-    if(!cfLoaded){var cf=d.config||{};$('cf-name').value=cf.pay_name||'';$('cf-ph').value=cf.phone||'';$('cf-pr').value=cf.price||'';cfLoaded=true}
+    if(!cfLoaded){var cf=d.config||{};$('cf-name').value=cf.pay_name||'';$('cf-ph').value=cf.phone||'';$('cf-pr').value=cf.price||'';$('cf-td').value=cf.trial_days||'30';cfLoaded=true}
     var ql=$('q-list');ql.textContent='';
     if(!d.requests.length){var em=document.createElement('p');em.className='mut';em.textContent='Gaaffiin hin jiru.';ql.appendChild(em)}
     d.requests.forEach(function(q){
@@ -111,7 +113,7 @@ $('re').onclick=load;
 var cfLoaded=false;
 $('cf-save').onclick=function(){
   $('cf-msg').textContent='';
-  fetch(URL_+'/rest/v1/rpc/admin_set_config',{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY_,'Authorization':'Bearer '+KEY_},body:JSON.stringify({p_key:pass,p_phone:$('cf-ph').value,p_name:$('cf-name').value,p_price:$('cf-pr').value})})
+  fetch(URL_+'/rest/v1/rpc/admin_set_config',{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY_,'Authorization':'Bearer '+KEY_},body:JSON.stringify({p_key:pass,p_phone:$('cf-ph').value,p_name:$('cf-name').value,p_price:$('cf-pr').value,p_trial:+$('cf-td').value||30})})
   .then(function(r){if(!r.ok)throw 0;$('cf-msg').textContent='Olkaa’ameera.'})
   .catch(function(){$('cf-msg').textContent='Olkaa’uun hin danda’amne.'});
 };
