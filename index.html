@@ -88,6 +88,8 @@ nav a.on{color:var(--g);font-weight:600;border-top-color:var(--g)}
     <button class="btn in" data-add="i">Galii dabaluu</button>
     <button class="btn out" data-add="e">Baasii dabaluu</button>
   </div>
+  <h2 id="m-sh" hidden>Kuusaa (meeshaa hafe)</h2>
+  <div id="m-stock"></div>
   <h2>Galmee dhiyoo</h2>
   <div id="m-list"></div>
   <h2>Back-up</h2>
@@ -109,6 +111,15 @@ nav a.on{color:var(--g);font-weight:600;border-top-color:var(--g)}
   <p class="err" id="a-err"></p>
   <label>Ramaddii</label>
   <div class="chips" id="a-cats"></div>
+  <div id="a-stock" hidden>
+    <label for="a-item">Maqaa meeshaa (kuusaa to’achuuf)</label>
+    <input id="a-item" type="text" list="a-items" placeholder="Ashaboo" autocomplete="off">
+    <datalist id="a-items"></datalist>
+    <div class="grid" style="margin-top:0">
+      <div><label for="a-qty">Hanga</label><input id="a-qty" type="number" inputmode="decimal" min="0" step="any" placeholder="10"></div>
+      <div><label for="a-unit">Safartuu</label><select id="a-unit" style="width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;font:inherit"><option value="kg">kg</option><option value="L">liitira</option><option value="tokko">tokko</option></select></div>
+    </div>
+  </div>
   <label for="a-date">Guyyaa</label>
   <input id="a-date" type="date">
   <label for="a-note">Yaada (hin dirqamu)</label>
@@ -238,10 +249,23 @@ function renderCal(){
   $('c-profit').textContent=birr(ci-co);$('c-in').textContent=fmt(ci);$('c-out').textContent=fmt(co);
   var rows='';
   S.tx.filter(function(x){return x.ts>=calSel&&x.ts<en}).sort(function(a,b){return b.ts-a.ts}).forEach(function(x){
-    rows+='<div class="row"><div><span>'+esc(x.cat)+'</span><small>'+(x.note?esc(x.note):'')+'</small></div><div style="display:flex;align-items:center;gap:4px"><b class="'+(x.t==='i'?'in':'out')+'">'+(x.t==='i'?'+ ':'- ')+fmt(x.amt)+'</b><button class="del" data-del="'+x.id+'">Haqi</button></div></div>';
+    rows+='<div class="row"><div><span>'+esc(x.cat)+'</span><small>'+esc([itemSub(x),x.note||''].filter(Boolean).join(' · '))+'</small></div><div style="display:flex;align-items:center;gap:4px"><b class="'+(x.t==='i'?'in':'out')+'">'+(x.t==='i'?'+ ':'- ')+fmt(x.amt)+'</b><button class="del" data-del="'+x.id+'">Haqi</button></div></div>';
   });
   $('c-list').innerHTML=rows||'<p class="empty">Guyyaa kanaaf galmee hin jiru.</p>';
 }
+function stockList(){
+  var m={};
+  S.tx.forEach(function(x){
+    if(!x.item||!(x.qty>0))return;
+    var k=x.item.trim().toLowerCase()+'|'+(x.unit||'');
+    var o=m[k]||(m[k]={name:x.item.trim(),unit:x.unit||'',q:0});
+    o.q+=(x.t==='e'?x.qty:-x.qty);
+  });
+  return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return a.name.localeCompare(b.name)});
+}
+function nq(n){return String(Math.round(n*1000)/1000)}
+function unitLbl(u){return u==='L'?'liitira':(u||'')}
+function itemSub(x){return x.item&&x.qty>0?x.item+' '+nq(x.qty)+' '+unitLbl(x.unit):''}
 function renderMana(){
   var n=new Date(),t0=dstart(Date.now()),i=sum(t0,t0+DAY,'i'),e=sum(t0,t0+DAY,'e');
   $('today').textContent=DF[n.getDay()]+', '+n.getDate()+'/'+(n.getMonth()+1)+'/'+n.getFullYear();
@@ -249,22 +273,30 @@ function renderMana(){
   var l=S.tx.slice().sort(function(a,b){return b.ts-a.ts}).slice(0,8),h='';
   l.forEach(function(x){
     var tm=new Date(x.ts),when=dstart(x.ts)===t0?'Har’a':tm.getDate()+'/'+(tm.getMonth()+1);
-    h+='<div class="row"><div><span>'+esc(x.cat)+'</span><small>'+when+(x.note?' · '+esc(x.note):'')+'</small></div>'+
+    h+='<div class="row"><div><span>'+esc(x.cat)+'</span><small>'+when+(itemSub(x)?' · '+esc(itemSub(x)):'')+(x.note?' · '+esc(x.note):'')+'</small></div>'+
     '<div style="display:flex;align-items:center;gap:4px"><b class="'+(x.t==='i'?'in':'out')+'">'+(x.t==='i'?'+ ':'- ')+fmt(x.amt)+'</b><button class="del" data-del="'+x.id+'">Haqi</button></div></div>';
   });
+  var sl=stockList(),sh='';
+  sl.forEach(function(o){
+    sh+='<div class="row"><div><span>'+esc(o.name)+'</span>'+(o.q<0?'<small>Hanga gurgurte bitate caala. Galmee sirreessi.</small>':'')+'</div><b class="'+(o.q<0?'out':'in')+'">'+nq(o.q)+' '+esc(unitLbl(o.unit))+'</b></div>';
+  });
+  $('m-stock').innerHTML=sh;$('m-sh').hidden=!sl.length;
   $('m-list').innerHTML=h||'<p class="empty">Galmee hin jiru. Gurgurtaa jalqabaa galchi.</p>';
 }
 
 function openForm(t,dt){
   form.t=t;form.cat=CATS[t][0];
   $('a-title').textContent=t==='i'?'Galii dabaluu':'Baasii dabaluu';
-  $('a-amt').value='';$('a-note').value='';$('a-err').textContent='';$('a-date').value=dt||ymd(Date.now());
+  $('a-amt').value='';$('a-note').value='';$('a-item').value='';$('a-qty').value='';$('a-err').textContent='';$('a-date').value=dt||ymd(Date.now());
   var s=$('a-save');s.className='btn '+(t==='i'?'in':'out');
   paintCats();location.hash=t==='i'?'#galii':'#baasii';
 }
 function paintCats(){
   var h='';CATS[form.t].forEach(function(c){h+='<button class="chip" aria-pressed="'+(c===form.cat)+'" data-cat="'+esc(c)+'">'+esc(c)+'</button>'});
   $('a-cats').innerHTML=h;
+  var st=(form.t==='e'&&form.cat==='Meeshaa bitame')||(form.t==='i'&&form.cat==='Meeshaa gurgurame');
+  $('a-stock').hidden=!st;
+  var dl='';stockList().forEach(function(o){dl+='<option value="'+esc(o.name)+'">'});$('a-items').innerHTML=dl;
 }
 
 function renderReport(){
@@ -320,12 +352,21 @@ document.addEventListener('click',function(ev){
 });
 $('back').onclick=function(){location.hash=form.fromCal?'#kalandeerii':'#mana';form.fromCal=false};
 $('a-amt').oninput=function(){$('a-err').textContent=''};
+$('a-item').addEventListener('change',function(){
+  var n=this.value.trim().toLowerCase(),f=stockList().filter(function(o){return o.name.toLowerCase()===n})[0];
+  if(f&&f.unit)$('a-unit').value=f.unit;
+});
 $('a-save').onclick=function(){
   var v=Number($('a-amt').value);
   if(!$('a-amt').value||!(v>0)){$('a-err').textContent='Lakkoofsa galchi';return}
+  var it=$('a-item').value.trim(),qty=Number($('a-qty').value),stOn=!$('a-stock').hidden;
+  if(stOn&&(it||$('a-qty').value)){
+    var em=!it?'Maqaa meeshaa galchi':(!(qty>0)?'Hanga galchi':'');
+    if(em){$('a-err').textContent=em;toast(em);return}
+  }
   var dv=$('a-date').value,ts=Date.now();
   if(dv&&dv!==ymd(ts)){var q=dv.split('-');ts=new Date(+q[0],+q[1]-1,+q[2],12).getTime()}
-  S.tx.push({id:Date.now(),t:form.t,amt:v,cat:form.cat,note:$('a-note').value.trim(),ts:ts});
+  S.tx.push({id:Date.now(),t:form.t,amt:v,cat:form.cat,note:$('a-note').value.trim(),item:stOn?it:'',qty:stOn&&it?qty:0,unit:stOn&&it?$('a-unit').value:'',ts:ts});
   calSel=dstart(ts);syncCal();
   save();location.hash=form.fromCal?'#kalandeerii':'#mana';form.fromCal=false;toast('Olkaa’ameera');
 };
@@ -358,7 +399,7 @@ $('b-file').onchange=function(){
       var p=JSON.parse(r.result);if(!p||!Array.isArray(p.tx)||!Array.isArray(p.debts))throw 0;
       var ids={},n=0;
       S.tx.forEach(function(x){ids['t'+x.id]=1});S.debts.forEach(function(x){ids['d'+x.id]=1});
-      p.tx.forEach(function(x){if(x&&typeof x.id==='number'&&typeof x.amt==='number'&&x.amt>0&&typeof x.ts==='number'&&typeof x.cat==='string'&&!ids['t'+x.id]){S.tx.push({id:x.id,t:x.t==='i'?'i':'e',amt:x.amt,cat:x.cat,note:typeof x.note==='string'?x.note:'',ts:x.ts,debtId:typeof x.debtId==='number'?x.debtId:undefined});n++}});
+      p.tx.forEach(function(x){if(x&&typeof x.id==='number'&&typeof x.amt==='number'&&x.amt>0&&typeof x.ts==='number'&&typeof x.cat==='string'&&!ids['t'+x.id]){S.tx.push({id:x.id,t:x.t==='i'?'i':'e',amt:x.amt,cat:x.cat,note:typeof x.note==='string'?x.note:'',ts:x.ts,item:typeof x.item==='string'?x.item.slice(0,60):'',qty:typeof x.qty==='number'?x.qty:0,unit:typeof x.unit==='string'?x.unit.slice(0,10):'',debtId:typeof x.debtId==='number'?x.debtId:undefined});n++}});
       p.debts.forEach(function(x){if(x&&typeof x.id==='number'&&typeof x.amt==='number'&&x.amt>0&&typeof x.name==='string'&&!ids['d'+x.id]){S.debts.push({id:x.id,name:x.name,item:typeof x.item==='string'?x.item:'',amt:x.amt,paid:!!x.paid,ts:typeof x.ts==='number'?x.ts:Date.now()});n++}});
       save();renderMana();bmsg(n+' galmee deebi’eera.');
     }catch(e){bmsg('Faayilii kun sirrii miti.')}
