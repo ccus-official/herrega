@@ -37,14 +37,11 @@ h2{font-size:16px;margin:22px 0 4px}
   <p class="err" id="err" role="status"></p>
 
   <div id="out" hidden>
-    <div class="grid">
-      <div class="stat"><span class="mut">Fayyadamtoota</span><b id="s-total"></b></div>
-      <div class="stat"><span class="mut">Har’a</span><b id="s-today"></b></div>
-      <div class="stat"><span class="mut">Guyyaa 7 keessa</span><b id="s-week"></b></div>
-      <div class="stat"><span class="mut">Galmee qaban</span><b id="s-data"></b></div>
-      <div class="stat"><span class="mut">Galmee waliigalaa</span><b id="s-tx"></b></div>
-      <div class="stat"><span class="mut">Liqii waliigalaa</span><b id="s-debts"></b></div>
-      <div class="stat"><span class="mut">Kaffalaa jiran</span><b id="s-paid"></b></div>
+    <h2 style="margin-top:6px">Baay’ina fayyadamtootaa</h2>
+    <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+      <div class="stat"><span class="mut">Waliigalaa</span><b id="s-total"></b></div>
+      <div class="stat"><span class="mut">Kaffalan</span><b id="s-paid"></b></div>
+      <div class="stat"><span class="mut">Hin kaffanne</span><b id="s-unpaid"></b></div>
     </div>
     <h2>Kaffaltii Telebirr</h2>
     <p class="mut">Daldaltoonni fuula cufamee irratti kana arga.</p>
@@ -80,8 +77,7 @@ function load(){
     if(!x.ok){$('err').textContent='Jechi iccitii dogoggora.';pass='';$('out').hidden=true;$('login').hidden=false;return}
     var d=x.j;
     $('login').hidden=true;$('out').hidden=false;
-    $('s-total').textContent=d.total;$('s-today').textContent=d.today;$('s-week').textContent=d.week;
-    $('s-paid').textContent=d.paid;$('s-data').textContent=d.with_data;$('s-tx').textContent=d.tx;$('s-debts').textContent=d.debts;
+    $('s-total').textContent=d.total;$('s-paid').textContent=d.paid;$('s-unpaid').textContent=Math.max(0,d.total-d.paid);
     if(!cfLoaded){var cf=d.config||{};$('cf-name').value=cf.pay_name||'';$('cf-ph').value=cf.phone||'';$('cf-pr').value=cf.price||'';cfLoaded=true}
     var ql=$('q-list');ql.textContent='';
     if(!d.requests.length){var em=document.createElement('p');em.className='mut';em.textContent='Gaaffiin hin jiru.';ql.appendChild(em)}
