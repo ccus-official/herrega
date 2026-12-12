@@ -40,8 +40,8 @@ button,input,select{font:inherit;color:inherit}
 .btn{min-height:52px;border-radius:16px;border:0;background:var(--card);box-shadow:var(--sh);font-weight:700;cursor:pointer;width:100%;transition:transform .12s ease}
 .btn.in{background:var(--g);color:var(--on-g);box-shadow:0 6px 16px rgba(15,107,69,.28)}
 .btn.out{background:var(--r);color:var(--on-g);box-shadow:0 6px 16px rgba(179,64,43,.25)}
-[data-add="i"]::before,[data-cadd="i"]::before{content:"＋ "}
-[data-add="e"]::before,[data-cadd="e"]::before{content:"－ "}
+[data-add="i"]::before{content:"＋ "}
+[data-add="e"]::before{content:"－ "}
 .btn:active{transform:scale(.97)}
 input,select{width:100%;min-height:52px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);padding:0 16px;transition:border-color .15s,box-shadow .15s}
 input:focus,select:focus{outline:0;border-color:var(--g);box-shadow:0 0 0 4px color-mix(in srgb,var(--g) 18%,transparent)}
@@ -66,24 +66,13 @@ label{display:block;font-size:14px;font-weight:600;color:var(--mut);margin:16px 
 .lg{display:flex;gap:16px;font-size:13px;color:var(--mut);margin-top:18px}.lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
 .empty{padding:20px 0;color:var(--mut);font-size:14px;text-align:center}
 .paid{opacity:.55;text-decoration:line-through}
-nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:456px;margin:0 auto;background:var(--card);border-radius:24px;box-shadow:0 10px 30px rgba(40,30,10,.18);border:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px;gap:2px;z-index:20}
+nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:456px;margin:0 auto;background:var(--card);border-radius:24px;box-shadow:0 10px 30px rgba(40,30,10,.18);border:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px;gap:2px;z-index:20}
 nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 7px;border-radius:18px;color:var(--mut);text-decoration:none;font-size:11px;font-weight:600;transition:background .15s,color .15s}
 nav a svg{width:22px;height:22px}
 nav a.on{color:var(--g);background:var(--gbg)}
 #toast{z-index:60;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center}
 #toast.show{opacity:1}
 .back{background:none;border:0;color:var(--mut);min-height:44px;padding:0;cursor:pointer;font-size:15px;font-weight:600}
-.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:12px}
-.cal .h{text-align:center;font-size:12px;font-weight:600;color:var(--mut)}
-.day{aspect-ratio:1;border-radius:14px;border:0;background:var(--card);box-shadow:0 1px 2px rgba(60,45,10,.06);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;font-weight:600;cursor:pointer;padding:0}
-.day i{display:block;width:6px;height:6px;border-radius:50%;margin-top:2px}
-.day.t{box-shadow:inset 0 0 0 2px var(--gold)}
-.day.s{background:var(--g);color:var(--on-g);box-shadow:0 4px 12px rgba(15,107,69,.3)}
-.day.s i{background:var(--on-g)!important}
-.day.blank{background:none;box-shadow:none;cursor:default}
-.cnav{display:flex;align-items:center;justify-content:space-between;margin-top:16px}
-.cnav b{font-family:var(--fd);font-size:18px}
-.cnav .chip{width:56px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .lock{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;padding:calc(24px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px))}
 .lock>div{max-width:480px;margin:0 auto}
@@ -137,8 +126,6 @@ nav a.on{color:var(--g);background:var(--gbg)}
   <p class="err" id="a-err"></p>
   <label for="a-date">Guyyaa</label>
   <input id="a-date" type="date">
-  <label for="a-note">Yaada (hin dirqamu)</label>
-  <input id="a-note" type="text" placeholder="Shukkaara fi ashaboo">
   <button class="btn" id="a-save" style="margin-top:18px">Olkaa’i</button>
 </section>
 
@@ -179,22 +166,6 @@ nav a.on{color:var(--g);background:var(--gbg)}
   <div id="k-list"></div>
 </section>
 
-<section id="v-kalandeerii" hidden>
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h1>Kalandeerii</h1><button class="chip" id="c-mode" aria-pressed="false" style="padding:0 14px">Itiyoophiyaa</button></div>
-  <div class="cnav"><button class="chip" id="c-prev" aria-label="Ji’a darbe">&lt;</button><b id="c-title"></b><button class="chip" id="c-next" aria-label="Ji’a itti aanu">&gt;</button></div>
-  <div class="cal" id="c-grid"></div>
-  <div class="hero"><p class="mut" id="c-date"></p><p class="big" id="c-profit"></p></div>
-  <div class="grid">
-    <div class="stat"><span class="mut">Galii</span><b class="in" id="c-in"></b></div>
-    <div class="stat"><span class="mut">Baasii</span><b class="out" id="c-out"></b></div>
-  </div>
-  <div class="grid">
-    <button class="btn in" data-cadd="i">Galii dabaluu</button>
-    <button class="btn out" data-cadd="e">Baasii dabaluu</button>
-  </div>
-  <h2>Galmee guyyaa kanaa</h2>
-  <div id="c-list"></div>
-</section>
 </main>
 <div id="lock" class="lock" hidden>
   <div>
@@ -228,7 +199,6 @@ nav a.on{color:var(--g);background:var(--gbg)}
   <a href="#gabaasa" data-n="gabaasa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span>Gabaasa</span></a>
   <a href="#kuusaa" data-n="kuusaa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></svg><span>Meeshaa</span></a>
   <a href="#dhiba" data-n="dhiba"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/></svg><span>Liqii</span></a>
-  <a href="#kalandeerii" data-n="kalandeerii"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Kalandeerii</span></a>
 </nav>
 <script>
 var K='herrega:v1',S={tx:[],debts:[]},DAY=864e5,form={t:'i',cat:''},per='w';
@@ -247,37 +217,6 @@ var CATS={i:['Meeshaa gurgurame','Liqii deebi’e','Kan biraa'],e:['Meeshaa bita
 var DN=['Dil','Wix','Kib','Roo','Kam','Jim','San'],DF=['Dilbata','Wiixata','Kibxata','Roobii','Kamisa','Jimaata','Sanbata'];
 function toast(m){var t=$('toast');t.textContent=m;t.className='show';setTimeout(function(){t.className=''},1800)}
 
-var EM=['Fuulbana','Onkoloolessa','Sadaasa','Muddee','Amajjii','Guraandhala','Bitootessa','Eebila','Caamsaa','Waxabajjii','Adoolessa','Hagayya','Qaamme'];
-function ethToRD(y,m,d){return 2795+365*(y-1)+Math.floor(y/4)+30*(m-1)+d}
-function rdToEth(rd){var y=Math.floor((4*(rd-2796)+1463)/1461),m=Math.floor((rd-ethToRD(y,1,1))/30)+1;return [y,m,rd+1-ethToRD(y,m,1)]}
-function ethLen(y,m){return m<13?30:(y%4===3?6:5)}
-function ethTs(y,m,d){var u=new Date((ethToRD(y,m,d)-719163)*DAY);return new Date(u.getUTCFullYear(),u.getUTCMonth(),u.getUTCDate()).getTime()}
-function tsToEth(ts){var d=new Date(ts);return rdToEth(Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY)+719163)}
-function nextDay(ts){var d=new Date(ts);return new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime()}
-function syncCal(){if(S.calE){var e=tsToEth(calSel);calY=e[0];calM=e[1]-1}else{var d=new Date(calSel);calY=d.getFullYear();calM=d.getMonth()}}
-var MN=['Amajjii','Guraandhala','Bitootessa','Ebla','Caamsaa','Waxabajjii','Adoolessa','Hagayya','Fuulbana','Onkoloolessa','Sadaasa','Muddee'];
-var calSel=dstart(Date.now()),calY=0,calM=0;syncCal();
-function renderCal(){
-  $('c-title').textContent=(S.calE?EM[calM]:MN[calM])+' '+calY;
-  $('c-mode').setAttribute('aria-pressed',String(!!S.calE));
-  var first=new Date(S.calE?ethTs(calY,calM+1,1):new Date(calY,calM,1).getTime()),dim=S.calE?ethLen(calY,calM+1):new Date(calY,calM+1,0).getDate(),today=dstart(Date.now()),h='',i;
-  DN.forEach(function(n){h+='<span class="h">'+n+'</span>'});
-  for(i=0;i<first.getDay();i++)h+='<span class="day blank"></span>';
-  for(i=1;i<=dim;i++){
-    var s=S.calE?ethTs(calY,calM+1,i):new Date(calY,calM,i).getTime(),e2=nextDay(s),inc=sum(s,e2,'i'),out=sum(s,e2,'e');
-    var dot=(inc||out)?'<i style="background:'+(inc>=out?'var(--g)':'var(--r)')+'"></i>':'<i></i>';
-    h+='<button class="day'+(s===today?' t':'')+(s===calSel?' s':'')+'" data-day="'+s+'">'+i+dot+'</button>';
-  }
-  $('c-grid').innerHTML=h;
-  var sd=new Date(calSel),en=new Date(sd.getFullYear(),sd.getMonth(),sd.getDate()+1).getTime(),ci=sum(calSel,en,'i'),co=sum(calSel,en,'e');
-  $('c-date').textContent=S.calE?(function(){var e=tsToEth(calSel);return DF[sd.getDay()]+', '+e[2]+' '+EM[e[1]-1]+' '+e[0]})():DF[sd.getDay()]+', '+sd.getDate()+'/'+(sd.getMonth()+1)+'/'+sd.getFullYear();
-  $('c-profit').textContent=birr(ci-co);$('c-in').textContent=fmt(ci);$('c-out').textContent=fmt(co);
-  var rows='';
-  S.tx.filter(function(x){return x.ts>=calSel&&x.ts<en}).sort(function(a,b){return b.ts-a.ts}).forEach(function(x){
-    rows+='<div class="row"><div><span>'+esc(x.cat)+'</span><small>'+esc([itemSub(x),x.note||''].filter(Boolean).join(' · '))+'</small></div><div style="display:flex;align-items:center;gap:4px"><b class="'+(x.t==='i'?'in':'out')+'">'+(x.t==='i'?'+ ':'- ')+fmt(x.amt)+'</b><button class="del" data-del="'+x.id+'">Haqi</button></div></div>';
-  });
-  $('c-list').innerHTML=rows||'<p class="empty">Guyyaa kanaaf galmee hin jiru.</p>';
-}
 function stockList(){
   var m={};
   S.tx.forEach(function(x){
@@ -334,7 +273,7 @@ function renderMana(){
 function openForm(t,dt){
   form.t=t;form.cat=CATS[t][0];
   $('a-title').textContent=t==='i'?'Galii dabaluu':'Baasii dabaluu';
-  $('a-amt').value='';$('a-note').value='';$('a-item').value='';$('a-qty').value='';$('a-err').textContent='';$('a-date').value=dt||ymd(Date.now());
+  $('a-amt').value='';$('a-item').value='';$('a-qty').value='';$('a-err').textContent='';$('a-date').value=dt||ymd(Date.now());
   var s=$('a-save');s.className='btn '+(t==='i'?'in':'out');
   paintCats();location.hash=t==='i'?'#galii':'#baasii';
 }
@@ -378,26 +317,24 @@ function renderDebts(){
 function route(){
   var h=(location.hash||'#mana').slice(1);
   if(h==='galii'||h==='baasii'){var t=h==='galii'?'i':'e';if(form.t!==t||!form.cat){form.t=t;form.cat=CATS[t][0]}$('a-title').textContent=t==='i'?'Galii dabaluu':'Baasii dabaluu';$('a-save').className='btn '+(t==='i'?'in':'out');paintCats();h='add'}
-  else if(['mana','gabaasa','dhiba','kalandeerii','kuusaa'].indexOf(h)<0)h='mana';
-  ['mana','add','gabaasa','dhiba','kalandeerii','kuusaa'].forEach(function(v){$('v-'+v).hidden=v!==h});
+  else if(['mana','gabaasa','dhiba','kuusaa'].indexOf(h)<0)h='mana';
+  ['mana','add','gabaasa','dhiba','kuusaa'].forEach(function(v){$('v-'+v).hidden=v!==h});
   document.querySelectorAll('nav a').forEach(function(a){a.className=a.getAttribute('data-n')===h?'on':''});
-  if(h==='mana')renderMana();if(h==='gabaasa')renderReport();if(h==='dhiba')renderDebts();if(h==='kalandeerii')renderCal();if(h==='kuusaa')renderKuusaa();
+  if(h==='mana')renderMana();if(h==='gabaasa')renderReport();if(h==='dhiba')renderDebts();if(h==='kuusaa')renderKuusaa();
   window.scrollTo(0,0);
 }
 
 document.addEventListener('click',function(ev){
   var el=ev.target.closest('button');if(!el)return;
-  if(el.dataset.add){form.fromCal=false;return openForm(el.dataset.add)}
-  if(el.dataset.cadd){form.fromCal=true;return openForm(el.dataset.cadd,ymd(calSel))}
-  if(el.dataset.day){calSel=+el.dataset.day;return renderCal()}
+  if(el.dataset.add)return openForm(el.dataset.add);
   if(el.dataset.cat){form.cat=el.dataset.cat;return paintCats()}
   if(el.dataset.del){
-    if(el.dataset.arm){S.tx=S.tx.filter(function(x){return String(x.id)!==el.dataset.del});save();renderMana();renderCal();toast('Haqameera');return}
+    if(el.dataset.arm){S.tx=S.tx.filter(function(x){return String(x.id)!==el.dataset.del});save();renderMana();toast('Haqameera');return}
     el.dataset.arm='1';el.textContent='Mirkaneessi';setTimeout(function(){el.dataset.arm='';el.textContent='Haqi'},3000);return;
   }
   if(el.dataset.pay){S.debts.forEach(function(d){if(String(d.id)===el.dataset.pay){d.paid=!d.paid;S.tx=S.tx.filter(function(x){return x.debtId!==d.id});if(d.paid){S.tx.push({id:Date.now(),t:'i',amt:d.amt,cat:'Liqii deebi’e',note:d.name+(d.item?' - '+d.item:''),ts:Date.now(),debtId:d.id});toast('Galii keessatti galmaa’eera')}}});save();renderDebts()}
 });
-$('back').onclick=function(){location.hash=form.fromCal?'#kalandeerii':'#mana';form.fromCal=false};
+$('back').onclick=function(){location.hash='#mana'};
 $('a-amt').oninput=function(){$('a-err').textContent=''};
 $('a-item').addEventListener('change',function(){
   var n=this.value.trim().toLowerCase(),f=stockList().filter(function(o){return o.name.toLowerCase()===n})[0];
@@ -413,9 +350,8 @@ $('a-save').onclick=function(){
   }
   var dv=$('a-date').value,ts=Date.now();
   if(dv&&dv!==ymd(ts)){var q=dv.split('-');ts=new Date(+q[0],+q[1]-1,+q[2],12).getTime()}
-  S.tx.push({id:Date.now(),t:form.t,amt:v,cat:form.cat,note:$('a-note').value.trim(),item:stOn?it:'',qty:stOn&&it?qty:0,unit:stOn&&it?$('a-unit').value:'',ts:ts});
-  calSel=dstart(ts);syncCal();
-  save();location.hash=form.fromCal?'#kalandeerii':'#mana';form.fromCal=false;toast('Olkaa’ameera');
+  S.tx.push({id:Date.now(),t:form.t,amt:v,cat:form.cat,item:stOn?it:'',qty:stOn&&it?qty:0,unit:stOn&&it?$('a-unit').value:'',ts:ts});
+  save();location.hash='#mana';toast('Olkaa’ameera');
 };
 $('t-w').onclick=function(){per='w';renderReport()};
 $('t-m').onclick=function(){per='m';renderReport()};
@@ -426,9 +362,6 @@ $('d-add').onclick=function(){
   $('d-err').textContent='';S.debts.push({id:Date.now(),name:n,item:$('d-item').value.trim(),amt:v,paid:false,ts:Date.now()});
   $('d-name').value='';$('d-item').value='';$('d-amt').value='';save();renderDebts();toast('Olkaa’ameera');
 };
-$('c-mode').onclick=function(){S.calE=!S.calE;save();syncCal();renderCal()};
-$('c-prev').onclick=function(){calM--;if(calM<0){calM=S.calE?12:11;calY--}renderCal()};
-$('c-next').onclick=function(){calM++;if(calM>(S.calE?12:11)){calM=0;calY++}renderCal()};
 function bmsg(m){$('b-msg').textContent=m;toast(m)}
 $('b-exp').onclick=function(){
   try{
