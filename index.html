@@ -127,20 +127,20 @@ nav a.on{color:var(--g);background:var(--gbg)}
 <section id="v-add" hidden>
   <button class="back" id="back">Deebi’i</button>
   <h1 id="a-title"></h1>
-  <label for="a-amt">Hammam (birrii)</label>
-  <input id="a-amt" class="amt" type="number" inputmode="numeric" min="0" placeholder="1200">
-  <p class="err" id="a-err"></p>
   <label>Ramaddii</label>
   <div class="chips" id="a-cats"></div>
   <div id="a-stock" hidden>
     <label for="a-item">Maqaa meeshaa (kuusaa to’achuuf)</label>
     <input id="a-item" type="text" list="a-items" placeholder="Ashaboo" autocomplete="off">
     <datalist id="a-items"></datalist>
-    <div class="grid" style="margin-top:0">
-      <div><label for="a-qty">Hanga</label><input id="a-qty" type="number" inputmode="decimal" min="0" step="any" placeholder="10"></div>
-      <div><label for="a-unit">Safartuu</label><select id="a-unit" style="width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;font:inherit"><option value="kg">kg</option><option value="L">liitira</option><option value="tokko">tokko</option></select></div>
-    </div>
+    <label for="a-qty">Hanga</label>
+    <input id="a-qty" type="number" inputmode="decimal" min="0" step="any" placeholder="10">
+    <label for="a-unit">Safartuu</label>
+    <select id="a-unit"><option value="kg">kg</option><option value="L">liitira</option><option value="tokko">tokko</option></select>
   </div>
+  <label for="a-amt">Birr</label>
+  <input id="a-amt" class="amt" type="number" inputmode="numeric" min="0" placeholder="1200">
+  <p class="err" id="a-err"></p>
   <label for="a-date">Guyyaa</label>
   <input id="a-date" type="date">
   <label for="a-note">Yaada (hin dirqamu)</label>
