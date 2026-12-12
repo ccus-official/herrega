@@ -50,8 +50,8 @@ label{display:block;font-size:14px;color:var(--mut);margin:14px 0 6px}
 .lg{display:flex;gap:14px;font-size:13px;color:var(--mut);margin-top:16px}.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
 .empty{padding:18px 0;color:var(--mut);font-size:14px}
 .paid{opacity:.55;text-decoration:line-through}
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom,0px)}
-nav a{text-align:center;padding:14px 0;color:var(--mut);text-decoration:none;font-size:13px;border-top:3px solid transparent;margin-top:-1px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav a{text-align:center;padding:14px 0;color:var(--mut);text-decoration:none;font-size:12px;border-top:3px solid transparent;margin-top:-1px}
 nav a.on{color:var(--g);font-weight:600;border-top-color:var(--g)}
 #toast{z-index:60;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.show{opacity:1}
@@ -90,6 +90,7 @@ nav a.on{color:var(--g);font-weight:600;border-top-color:var(--g)}
   </div>
   <h2 id="m-sh" hidden>Kuusaa (meeshaa hafe)</h2>
   <div id="m-stock"></div>
+  <button class="btn" id="m-kl" hidden style="margin-top:10px;min-height:44px">Bitame, gurgurame fi hafe addaan ilaali</button>
   <h2>Galmee dhiyoo</h2>
   <div id="m-list"></div>
   <h2>Back-up</h2>
@@ -155,6 +156,15 @@ nav a.on{color:var(--g);font-weight:600;border-top-color:var(--g)}
   <div id="d-list"></div>
 </section>
 
+<section id="v-kuusaa" hidden>
+  <h1>Meeshaa</h1>
+  <div class="tabs" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+    <button class="chip" id="k-b">Bitame</button><button class="chip" id="k-g">Gurgurame</button><button class="chip" id="k-h">Hafe</button>
+  </div>
+  <div class="hero"><p class="mut" id="k-lbl"></p><p class="big" id="k-tot"></p></div>
+  <div id="k-list"></div>
+</section>
+
 <section id="v-kalandeerii" hidden>
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h1>Kalandeerii</h1><button class="chip" id="c-mode" aria-pressed="false" style="padding:0 14px">Itiyoophiyaa</button></div>
   <div class="cnav"><button class="chip" id="c-prev" aria-label="Ji’a darbe">&lt;</button><b id="c-title"></b><button class="chip" id="c-next" aria-label="Ji’a itti aanu">&gt;</button></div>
@@ -202,7 +212,8 @@ nav a.on{color:var(--g);font-weight:600;border-top-color:var(--g)}
 <nav>
   <a href="#mana" data-n="mana">Mana</a>
   <a href="#gabaasa" data-n="gabaasa">Gabaasa</a>
-  <a href="#dhiba" data-n="dhiba">Liqii kenname</a>
+  <a href="#kuusaa" data-n="kuusaa">Meeshaa</a>
+  <a href="#dhiba" data-n="dhiba">Liqii</a>
   <a href="#kalandeerii" data-n="kalandeerii">Kalandeerii</a>
 </nav>
 <script>
@@ -266,6 +277,33 @@ function stockList(){
 function nq(n){return String(Math.round(n*1000)/1000)}
 function unitLbl(u){return u==='L'?'liitira':(u||'')}
 function itemSub(x){return x.item&&x.qty>0?x.item+' '+nq(x.qty)+' '+unitLbl(x.unit):''}
+var kt='h';
+function stockDetail(){
+  var m={};
+  S.tx.forEach(function(x){
+    if(!x.item||!(x.qty>0))return;
+    var k=x.item.trim().toLowerCase()+'|'+(x.unit||'');
+    var o=m[k]||(m[k]={name:x.item.trim(),unit:x.unit||'',bq:0,ba:0,sq:0,sa:0});
+    if(x.t==='e'){o.bq+=x.qty;o.ba+=x.amt}else{o.sq+=x.qty;o.sa+=x.amt}
+  });
+  return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return a.name.localeCompare(b.name)});
+}
+function renderKuusaa(){
+  [['k-b','b'],['k-g','g'],['k-h','h']].forEach(function(p){$(p[0]).setAttribute('aria-pressed',String(kt===p[1]))});
+  var L=stockDetail(),h='',tot=0,n=0;
+  L.forEach(function(o){
+    var q,sub,cls='';
+    if(kt==='b'){q=o.bq;if(!(q>0))return;tot+=o.ba;sub='Gatii: '+birr(o.ba)}
+    else if(kt==='g'){q=o.sq;if(!(q>0))return;tot+=o.sa;sub='Galii: '+birr(o.sa)}
+    else{q=o.bq-o.sq;sub='Bitame '+nq(o.bq)+' · Gurgurame '+nq(o.sq);cls=q<0?'out':'in'}
+    n++;
+    h+='<div class="row"><div><span>'+esc(o.name)+'</span><small>'+esc(sub)+'</small></div><b class="'+cls+'">'+nq(q)+' '+esc(unitLbl(o.unit))+'</b></div>';
+  });
+  if(kt==='b'){$('k-lbl').textContent='Meeshaaf baasii waliigalaa';$('k-tot').textContent=birr(tot)}
+  else if(kt==='g'){$('k-lbl').textContent='Meeshaa irraa galii waliigalaa';$('k-tot').textContent=birr(tot)}
+  else{$('k-lbl').textContent='Gosa meeshaa kuusaa keessa jiru';$('k-tot').textContent=String(n)}
+  $('k-list').innerHTML=h||'<p class="empty">Galmee hin jiru. Baasii/galii dabaluu irratti maqaa meeshaa fi hanga galchi.</p>';
+}
 function renderMana(){
   var n=new Date(),t0=dstart(Date.now()),i=sum(t0,t0+DAY,'i'),e=sum(t0,t0+DAY,'e');
   $('today').textContent=DF[n.getDay()]+', '+n.getDate()+'/'+(n.getMonth()+1)+'/'+n.getFullYear();
@@ -280,7 +318,7 @@ function renderMana(){
   sl.forEach(function(o){
     sh+='<div class="row"><div><span>'+esc(o.name)+'</span>'+(o.q<0?'<small>Hanga gurgurte bitate caala. Galmee sirreessi.</small>':'')+'</div><b class="'+(o.q<0?'out':'in')+'">'+nq(o.q)+' '+esc(unitLbl(o.unit))+'</b></div>';
   });
-  $('m-stock').innerHTML=sh;$('m-sh').hidden=!sl.length;
+  $('m-stock').innerHTML=sh;$('m-sh').hidden=!sl.length;$('m-kl').hidden=!sl.length;
   $('m-list').innerHTML=h||'<p class="empty">Galmee hin jiru. Gurgurtaa jalqabaa galchi.</p>';
 }
 
@@ -331,10 +369,10 @@ function renderDebts(){
 function route(){
   var h=(location.hash||'#mana').slice(1);
   if(h==='galii'||h==='baasii'){var t=h==='galii'?'i':'e';if(form.t!==t||!form.cat){form.t=t;form.cat=CATS[t][0]}$('a-title').textContent=t==='i'?'Galii dabaluu':'Baasii dabaluu';$('a-save').className='btn '+(t==='i'?'in':'out');paintCats();h='add'}
-  else if(['mana','gabaasa','dhiba','kalandeerii'].indexOf(h)<0)h='mana';
-  ['mana','add','gabaasa','dhiba','kalandeerii'].forEach(function(v){$('v-'+v).hidden=v!==h});
+  else if(['mana','gabaasa','dhiba','kalandeerii','kuusaa'].indexOf(h)<0)h='mana';
+  ['mana','add','gabaasa','dhiba','kalandeerii','kuusaa'].forEach(function(v){$('v-'+v).hidden=v!==h});
   document.querySelectorAll('nav a').forEach(function(a){a.className=a.getAttribute('data-n')===h?'on':''});
-  if(h==='mana')renderMana();if(h==='gabaasa')renderReport();if(h==='dhiba')renderDebts();if(h==='kalandeerii')renderCal();
+  if(h==='mana')renderMana();if(h==='gabaasa')renderReport();if(h==='dhiba')renderDebts();if(h==='kalandeerii')renderCal();if(h==='kuusaa')renderKuusaa();
   window.scrollTo(0,0);
 }
 
@@ -455,6 +493,10 @@ rpc('app_config',{}).then(function(c){S.cfg={trial_days:+c.trial_days||30,price:
     fetch('https://zuglzlwtbvdlfpclqton.supabase.co/rest/v1/rpc/ping_usage',{method:'POST',headers:{'Content-Type':'application/json','apikey':K,'Authorization':'Bearer '+K},body:JSON.stringify({p_id:id,p_tx:S.tx.length,p_debts:S.debts.length,p_v:1})}).catch(function(){});
   }catch(e){}
 })();
+$('k-b').onclick=function(){kt='b';renderKuusaa()};
+$('k-g').onclick=function(){kt='g';renderKuusaa()};
+$('k-h').onclick=function(){kt='h';renderKuusaa()};
+$('m-kl').onclick=function(){location.hash='#kuusaa'};
 window.addEventListener('hashchange',route);
 route();
 </script>
