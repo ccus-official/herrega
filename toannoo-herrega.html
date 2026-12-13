@@ -90,11 +90,7 @@ function load(){
       m.textContent=fmtDate(q.created)+(q.ref?' · Ref: '+q.ref:'')+(q.status==='approved'?' · Mirkanaa’e (guyyaa '+q.days+')':q.status==='rejected'?' · Dhiifame':'');
       bx.appendChild(m);
       if(q.status==='pending'){
-        var sel=document.createElement('select');
-        sel.style.cssText='width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;font:inherit;margin-top:8px';
-        [['30','Ji’a 1'],['90','Ji’a 3'],['365','Waggaa 1']].forEach(function(o){var op=document.createElement('option');op.value=o[0];op.textContent=o[1];sel.appendChild(op)});
-        bx.appendChild(sel);
-        var ok=document.createElement('button');ok.textContent='Mirkaneessi';ok.onclick=function(){decide(q.id,'approve',+sel.value)};bx.appendChild(ok);
+        var ok=document.createElement('button');ok.textContent='Mirkaneessi (ji’a 1)';ok.onclick=function(){decide(q.id,'approve',30)};bx.appendChild(ok);
         var no=document.createElement('button');no.textContent='Dhiisi';no.style.cssText='background:var(--card);color:var(--r);border-color:var(--line)';no.onclick=function(){decide(q.id,'reject',0)};bx.appendChild(no);
       }
       ql.appendChild(bx);
