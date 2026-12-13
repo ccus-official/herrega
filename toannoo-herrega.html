@@ -85,7 +85,7 @@ function load(){
     if(!d.requests.length){var em=document.createElement('p');em.className='mut';em.textContent='Gaaffiin hin jiru.';ql.appendChild(em)}
     d.requests.forEach(function(q){
       var bx=document.createElement('div');bx.style.cssText='border-top:1px solid var(--line);padding:10px 0';
-      var t=document.createElement('div');t.style.fontWeight='600';t.textContent=q.name+' - '+q.phone;bx.appendChild(t);
+      var t=document.createElement('div');t.style.fontWeight='600';t.textContent=q.name+' - '+(q.phone.length===9?'0'+q.phone:q.phone);bx.appendChild(t);
       var m=document.createElement('div');m.className='mut';
       m.textContent=fmtDate(q.created)+(q.ref?' · Ref: '+q.ref:'')+(q.status==='approved'?' · Mirkanaa’e (guyyaa '+q.days+')':q.status==='rejected'?' · Dhiifame':'');
       bx.appendChild(m);
@@ -102,7 +102,10 @@ function load(){
     var box=$('rows');box.textContent='';
     d.rows.forEach(function(r){
       var row=document.createElement('div');row.className='row';
-      [r.name||r.id,fmtDate(r.last),r.tx,(r.paid_until&&new Date(r.paid_until)>new Date())?fmtDate(r.paid_until):'-'].forEach(function(v){var s=document.createElement('span');s.textContent=v;row.appendChild(s)});
+      [r.name,r.last?fmtDate(r.last):'-',r.tx,(r.paid_until&&new Date(r.paid_until)>new Date())?fmtDate(r.paid_until):'-'].forEach(function(v,k){
+        var s=document.createElement('span');s.textContent=v;
+        if(k===0){var sm=document.createElement('small');sm.className='mut';sm.style.display='block';sm.textContent='0'+r.phone;s.appendChild(sm)}
+        row.appendChild(s)});
       box.appendChild(row);
     });
   })
