@@ -77,20 +77,25 @@ nav a.on{color:var(--g);background:var(--gbg)}
 .lock{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;padding:calc(24px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px))}
 .lock>div{max-width:480px;margin:0 auto}
 .lock p{margin-top:10px}
+.langs{display:flex;gap:6px;margin-bottom:12px}
+.langs button{min-height:34px;padding:0 14px;border-radius:999px;border:0;background:var(--chip);font-size:13px;font-weight:700;cursor:pointer}
+.langs button[aria-pressed="true"]{background:var(--g);color:var(--on-g)}
 </style>
 </head>
 <body>
 <main>
 <section id="v-mana">
+  <div class="langs" translate="no"><button data-lang="om">Oromoo</button><button data-lang="am">አማርኛ</button><button data-lang="en">English</button></div>
   <p class="mut" id="today"></p>
   <h1>Herrega koo</h1>
   <p class="mut" id="m-trial"></p>
   <button class="btn" id="m-pay" style="margin-top:8px;min-height:44px">Kaffaltii fi Premium</button>
-  <div class="hero"><p class="mut">Bu’aa har’aa</p><p class="big" id="m-profit"></p></div>
+  <div class="hero"><p class="mut">Bu’aa waliigalaa</p><p class="big" id="m-profit"></p></div>
   <div class="grid">
-    <div class="stat"><span class="mut">Galii</span><b class="in" id="m-in"></b></div>
-    <div class="stat"><span class="mut">Baasii</span><b class="out" id="m-out"></b></div>
+    <div class="stat"><span class="mut">Galii waliigalaa</span><b class="in" id="m-in"></b></div>
+    <div class="stat"><span class="mut">Baasii waliigalaa</span><b class="out" id="m-out"></b></div>
   </div>
+  <p class="mut" id="m-today" style="margin-top:10px"></p>
   <div class="grid">
     <button class="btn in" data-add="i">Galii dabaluu</button>
     <button class="btn out" data-add="e">Baasii dabaluu</button>
@@ -116,10 +121,10 @@ nav a.on{color:var(--g);background:var(--gbg)}
     <label for="a-item">Maqaa meeshaa (kuusaa to’achuuf)</label>
     <input id="a-item" type="text" list="a-items" placeholder="Ashaboo" autocomplete="off">
     <datalist id="a-items"></datalist>
-    <label for="a-qty">Hanga</label>
+    <label for="a-qty">Baay’ina</label>
     <input id="a-qty" type="number" inputmode="decimal" min="0" step="any" placeholder="10">
     <label for="a-unit">Safartuu</label>
-    <select id="a-unit"><option value="kg">kg</option><option value="L">liitira</option><option value="tokko">tokko</option></select>
+    <select id="a-unit"></select>
   </div>
   <label for="a-amt">Birr</label>
   <input id="a-amt" class="amt" type="number" inputmode="numeric" min="0" placeholder="1200">
@@ -169,8 +174,9 @@ nav a.on{color:var(--g);background:var(--gbg)}
 </main>
 <div id="reg" class="lock" hidden>
   <div>
+    <div class="langs" translate="no"><button data-lang="om">Oromoo</button><button data-lang="am">አማርኛ</button><button data-lang="en">English</button></div>
     <h1>Baga nagaan dhuftan</h1>
-    <p>Guyyaa <b id="reg-days">30</b> bilisaan fayyadami. Jalqabuuf maqaa fi lakkoofsa bilbilaa kee galchi.</p>
+    <p id="reg-p"></p>
     <label for="reg-name">Maqaa</label>
     <input id="reg-name" type="text" autocomplete="name">
     <label for="reg-ph">Lakkoofsa bilbilaa</label>
@@ -184,7 +190,7 @@ nav a.on{color:var(--g);background:var(--gbg)}
   <div>
     <button class="back" id="l-close" hidden>Cufi</button>
     <h1 id="l-h">Yeroon bilisaa xumurameera</h1>
-    <p id="l-p">Ji’a tokkoof bilisaan fayyadamteetta. Itti fufuuf kaffaltii ji’aa kaffali.</p>
+    <p id="l-p">Yeroon bilisaa xumurameera. Itti fufuuf kaffaltii ji’aa kaffali.</p>
     <p id="l-pay" style="font-weight:600"></p>
     <div id="l-form">
     <p class="mut">Kaffaltee booda lakkoofsa mirkaneessaa Telebirr (yoo qabaatte) galchii gaaffii ergi. Admin yeroo mirkaneessu app ofumaan banama.</p>
@@ -214,9 +220,35 @@ var K='herrega:v1',S={tx:[],debts:[]},DAY=864e5,form={t:'i',cat:''},per='w';
 try{var raw=localStorage.getItem(K);if(raw){var p=JSON.parse(raw);if(p&&p.tx&&p.debts)S=p}}catch(e){}
 function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
 if(!S.cfg)S.cfg={trial_days:30,price:'',phone:''};
+var I18={"am": {"Herrega koo": "የእኔ ሂሳብ", "Kaffaltii fi Premium": "ክፍያና ፕሪሚየም", "Bu’aa har’aa": "የዛሬ ትርፍ", "Galii": "ገቢ", "Baasii": "ወጪ", "Galii dabaluu": "ገቢ ጨምር", "Baasii dabaluu": "ወጪ ጨምር", "Galmee dhiyoo": "የቅርብ ጊዜ መዝገቦች", "Back-up": "ምትኬ", "Telefoonii yoo jijjirte ykn browser yoo haqxe, galmeen kee akka hin dhabamne back-up godhi.": "ስልክ ከቀየርክ ወይም ብራውዘር ካጠፋህ መዝገብህ እንዳይጠፋ ምትኬ አስቀምጥ።", "Back-up buusi": "ምትኬ አውርድ", "Back-up deebisi": "ምትኬ መልስ", "Deebi’i": "ተመለስ", "Ramaddii": "ምድብ", "Maqaa meeshaa (kuusaa to’achuuf)": "የዕቃ ስም (ክምችት ለመከታተል)", "Ashaboo": "ቡና", "Baay’ina": "ብዛት", "Safartuu": "መለኪያ", "kg": "ኪ.ግ", "liitira": "ሊትር", "tokko": "ቁጥር", "Birr": "ብር", "Guyyaa": "ቀን", "Olkaa’i": "አስቀምጥ", "Gabaasa": "ሪፖርት", "Torban": "ሳምንት", "Ji’a": "ወር", "Bu’aa waliigalaa": "ጠቅላላ ትርፍ", "Liqii namoota biraaf kenname": "ለሌሎች የተሰጠ ብድር", "Kaffalamuu qaba": "መከፈል ያለበት", "Maqaa": "ስም", "Tolasaa": "አበበ", "Meeshaa liqii fudhate": "የወሰደው ዕቃ", "Shukkaara kiilo 2": "ስኳር 2 ኪሎ", "Hammam qarshii (birrii)": "ስንት ብር", "Liqii dabaluu": "ብድር ጨምር", "Tarree": "ዝርዝር", "Meeshaa": "ዕቃ", "Bitame": "የተገዛ", "Gurgurame": "የተሸጠ", "Hafe": "የቀረ", "Baga nagaan dhuftan": "እንኳን በደህና መጡ", "Guyyaa {n} bilisaan fayyadami. Jalqabuuf maqaa fi lakkoofsa bilbilaa kee galchi.": "ለ{n} ቀን በነፃ ተጠቀም። ለመጀመር ስምህንና ስልክ ቁጥርህን አስገባ።", "Lakkoofsa bilbilaa": "ስልክ ቁጥር", "Jalqabi": "ጀምር", "Intarneetii barbaachisa (altokko qofa). Lakkoofsa bilbilaa kee yeroo bilisaa to’achuuf qofa fayyadama.": "ኢንተርኔት ያስፈልጋል (አንድ ጊዜ ብቻ)። ስልክ ቁጥርህ የነፃ ጊዜን ለመከታተል ብቻ ይውላል።", "Cufi": "ዝጋ", "Yeroon bilisaa xumurameera": "የነፃ ጊዜው አብቅቷል", "Yeroon bilisaa xumurameera. Itti fufuuf kaffaltii ji’aa kaffali.": "የነፃ ጊዜው አብቅቷል። ለመቀጠል ወርሃዊ ክፍያ ክፈል።", "Yeroon bilisaa itti fufaa jira. Dursitee kaffaluu yoo barbaadde, asitti ni dandeessa.": "የነፃ ጊዜህ ቀጥሏል። አስቀድመህ መክፈል ከፈለግህ እዚህ ትችላለህ።", "Kaffaltii ji’aa": "ወርሃዊ ክፍያ", "Kaffaltee booda lakkoofsa mirkaneessaa Telebirr (yoo qabaatte) galchii gaaffii ergi. Admin yeroo mirkaneessu app ofumaan banama.": "ከከፈልክ በኋላ የቴሌብር ማረጋገጫ ቁጥር (ካለህ) አስገብተህ ጥያቄ ላክ። አስተዳዳሪው ሲያረጋግጥ መተግበሪያው በራሱ ይከፈታል።", "Lakkoofsa mirkaneessaa Telebirr (hin dirqamu)": "የቴሌብር ማረጋገጫ ቁጥር (አማራጭ)", "Gaaffii ergi": "ጥያቄ ላክ", "Gaaffiin kee ergameera.": "ጥያቄህ ተልኳል።", "Admin mirkaneessuu eegi. Mirkanaa’ee yeroo, app ofumaan banama.": "አስተዳዳሪው እስኪያረጋግጥ ጠብቅ። ሲረጋገጥ መተግበሪያው በራሱ ይከፈታል።", "Irra deebi’ii ergi": "እንደገና ላክ", "Galmeen kee hin dhabamne. Back-up gochuu dandeessa:": "መዝገብህ አልጠፋም። ምትኬ ማስቀመጥ ትችላለህ፦", "Mana": "መነሻ", "Liqii": "ብድር", "birrii": "ብር", "Meeshaa gurgurame": "የተሸጠ ዕቃ", "Liqii deebi’e": "የተመለሰ ብድር", "Kan biraa": "ሌላ", "Meeshaa bitame": "የተገዛ ዕቃ", "Kiraa": "ኪራይ", "Kaffaltii hojjetaa": "የሠራተኛ ክፍያ", "Geejjiba": "ትራንስፖርት", "Ibsaa fi bishaan": "መብራትና ውሃ", "Dil": "እሑ", "Wix": "ሰኞ", "Kib": "ማክ", "Roo": "ረቡ", "Kam": "ሐሙ", "Jim": "ዓር", "San": "ቅዳ", "Dilbata": "እሁድ", "Wiixata": "ሰኞ", "Kibxata": "ማክሰኞ", "Roobii": "ረቡዕ", "Kamisa": "ሐሙስ", "Jimaata": "ዓርብ", "Sanbata": "ቅዳሜ", "T": "ሳ", "Gatii:": "ዋጋ፦", "Galii:": "ገቢ፦", "Meeshaaf baasii waliigalaa": "ለዕቃ የወጣ ጠቅላላ", "Meeshaa irraa galii waliigalaa": "ከዕቃ የተገኘ ጠቅላላ ገቢ", "Gosa meeshaa kuusaa keessa jiru": "በክምችት ያሉ የዕቃ ዓይነቶች", "Galmee hin jiru. Baasii/galii dabaluu irratti maqaa meeshaa fi hanga galchi.": "መዝገብ የለም። ገቢ ወይም ወጪ ስትጨምር የዕቃ ስምና ብዛት አስገባ።", "Galmee hin jiru. Gurgurtaa jalqabaa galchi.": "መዝገብ የለም። የመጀመሪያ ሽያጭህን አስገባ።", "Liqiin hin jiru. Nama liqii fudhate dabali.": "ብድር የለም። ብድር የወሰደ ሰው ጨምር።", "Har’a": "ዛሬ", "Guyyaa galiin ol’aanaa": "ከፍተኛ ገቢ ያለው ቀን", "Torban galiin ol’aanaa": "ከፍተኛ ገቢ ያለው ሳምንት", "Deebisi": "መልስ", "Kaffalame": "ተከፍሏል", "Mirkaneessi": "አረጋግጥ", "Haqi": "ሰርዝ", "Haqameera": "ተሰርዟል", "Galii keessatti galmaa’eera": "በገቢ ውስጥ ተመዝግቧል", "Lakkoofsa galchi": "ቁጥር አስገባ", "Maqaa meeshaa galchi": "የዕቃ ስም አስገባ", "Baay’ina galchi": "ብዛት አስገባ", "Olkaa’ameera": "ተቀምጧል", "Maqaa galchi": "ስም አስገባ", "Maqaa galchi.": "ስም አስገባ።", "Back-up olkaa’ameera.": "ምትኬ ተቀምጧል።", "Back-up hin milkoofne.": "ምትኬ አልተሳካም።", "{n} galmee deebi’eera.": "{n} መዝገቦች ተመልሰዋል።", "Faayilii kun sirrii miti.": "ይህ ፋይል ትክክል አይደለም።", "Gaaffiin kee dhiifameera. Nu qunnamaa, ykn irra deebi’ii ergi.": "ጥያቄህ ውድቅ ተደርጓል። ያግኙን፣ ወይም እንደገና ላክ።", "Premium hanga {d} tti.": "ፕሪሚየም እስከ {d}።", "Yeroo bilisaa: guyyaa {n} hafeera.": "የነፃ ጊዜ፦ {n} ቀን ቀርቷል።", "Kaffaltii:": "ክፍያ፦", "ji’aaf.": "በወር።", "Telebirr:": "ቴሌብር፦", "Lakkoofsa Telebirr argachuuf nu qunnamaa.": "የቴሌብር ቁጥር ለማግኘት ያግኙን።", "Lakkoofsa bilbilaa sirrii galchi.": "ትክክለኛ ስልክ ቁጥር አስገባ።", "Mirkaneessaa jira...": "በማረጋገጥ ላይ...", "Lakkoofsa bilbilaa sirrii miti (fkn 0911223344).": "ስልክ ቁጥሩ ትክክል አይደለም (ለምሳሌ 0911223344)።", "Intarneetii sakatta’i, irra deebi’ii yaali.": "ኢንተርኔትህን አረጋግጥና እንደገና ሞክር።", "Ergaa jira...": "በመላክ ላይ...", "Erguun hin danda’amne. Intarneetii sakatta’i, irra deebi’ii yaali.": "መላክ አልተቻለም። ኢንተርኔትህን አረጋግጥና እንደገና ሞክር።", "Galatoomi! Premium banameera.": "አመሰግናለሁ! ፕሪሚየም ተከፍቷል።"}, "en": {"Herrega koo": "My Books", "Kaffaltii fi Premium": "Payment & Premium", "Bu’aa har’aa": "Today’s profit", "Galii": "Income", "Baasii": "Expenses", "Galii dabaluu": "Add income", "Baasii dabaluu": "Add expense", "Galmee dhiyoo": "Recent entries", "Back-up": "Backup", "Telefoonii yoo jijjirte ykn browser yoo haqxe, galmeen kee akka hin dhabamne back-up godhi.": "Back up your records so you do not lose them if you change phones or clear your browser.", "Back-up buusi": "Download backup", "Back-up deebisi": "Restore backup", "Deebi’i": "Back", "Ramaddii": "Category", "Maqaa meeshaa (kuusaa to’achuuf)": "Item name (to track stock)", "Ashaboo": "Coffee", "Baay’ina": "Quantity", "Safartuu": "Unit", "kg": "kg", "liitira": "liters", "tokko": "pieces", "Birr": "Amount (birr)", "Guyyaa": "Date", "Olkaa’i": "Save", "Gabaasa": "Reports", "Torban": "Week", "Ji’a": "Month", "Bu’aa waliigalaa": "Total profit", "Liqii namoota biraaf kenname": "Credit given to others", "Kaffalamuu qaba": "Still owed", "Maqaa": "Name", "Tolasaa": "Abebe", "Meeshaa liqii fudhate": "Item taken on credit", "Shukkaara kiilo 2": "Sugar 2 kg", "Hammam qarshii (birrii)": "Amount (birr)", "Liqii dabaluu": "Add credit", "Tarree": "List", "Meeshaa": "Items", "Bitame": "Bought", "Gurgurame": "Sold", "Hafe": "Remaining", "Baga nagaan dhuftan": "Welcome", "Guyyaa {n} bilisaan fayyadami. Jalqabuuf maqaa fi lakkoofsa bilbilaa kee galchi.": "Use it free for {n} days. To start, enter your name and phone number.", "Lakkoofsa bilbilaa": "Phone number", "Jalqabi": "Start", "Intarneetii barbaachisa (altokko qofa). Lakkoofsa bilbilaa kee yeroo bilisaa to’achuuf qofa fayyadama.": "Internet is needed (one time only). Your phone number is only used to track the free period.", "Cufi": "Close", "Yeroon bilisaa xumurameera": "Your free period has ended", "Yeroon bilisaa xumurameera. Itti fufuuf kaffaltii ji’aa kaffali.": "Your free period has ended. To continue, pay the monthly fee.", "Yeroon bilisaa itti fufaa jira. Dursitee kaffaluu yoo barbaadde, asitti ni dandeessa.": "Your free period is still running. You can pay in advance here.", "Kaffaltii ji’aa": "Monthly payment", "Kaffaltee booda lakkoofsa mirkaneessaa Telebirr (yoo qabaatte) galchii gaaffii ergi. Admin yeroo mirkaneessu app ofumaan banama.": "After paying, enter the Telebirr confirmation number (if you have one) and send a request. When the admin confirms, the app opens by itself.", "Lakkoofsa mirkaneessaa Telebirr (hin dirqamu)": "Telebirr confirmation number (optional)", "Gaaffii ergi": "Send request", "Gaaffiin kee ergameera.": "Your request has been sent.", "Admin mirkaneessuu eegi. Mirkanaa’ee yeroo, app ofumaan banama.": "Wait for the admin to confirm. Once confirmed, the app opens by itself.", "Irra deebi’ii ergi": "Send again", "Galmeen kee hin dhabamne. Back-up gochuu dandeessa:": "Your records are safe. You can back them up:", "Mana": "Home", "Liqii": "Credit", "birrii": "birr", "Meeshaa gurgurame": "Items sold", "Liqii deebi’e": "Credit repaid", "Kan biraa": "Other", "Meeshaa bitame": "Items bought", "Kiraa": "Rent", "Kaffaltii hojjetaa": "Staff pay", "Geejjiba": "Transport", "Ibsaa fi bishaan": "Electricity & water", "Dil": "Sun", "Wix": "Mon", "Kib": "Tue", "Roo": "Wed", "Kam": "Thu", "Jim": "Fri", "San": "Sat", "Dilbata": "Sunday", "Wiixata": "Monday", "Kibxata": "Tuesday", "Roobii": "Wednesday", "Kamisa": "Thursday", "Jimaata": "Friday", "Sanbata": "Saturday", "T": "W", "Gatii:": "Cost:", "Galii:": "Income:", "Meeshaaf baasii waliigalaa": "Total spent on items", "Meeshaa irraa galii waliigalaa": "Total income from items", "Gosa meeshaa kuusaa keessa jiru": "Item types in stock", "Galmee hin jiru. Baasii/galii dabaluu irratti maqaa meeshaa fi hanga galchi.": "No entries. When adding income or expenses, enter the item name and quantity.", "Galmee hin jiru. Gurgurtaa jalqabaa galchi.": "No entries yet. Add your first sale.", "Liqiin hin jiru. Nama liqii fudhate dabali.": "No credit recorded. Add someone who took credit.", "Har’a": "Today", "Guyyaa galiin ol’aanaa": "Best day", "Torban galiin ol’aanaa": "Best week", "Deebisi": "Undo", "Kaffalame": "Paid", "Mirkaneessi": "Confirm", "Haqi": "Delete", "Haqameera": "Deleted", "Galii keessatti galmaa’eera": "Recorded in income", "Lakkoofsa galchi": "Enter an amount", "Maqaa meeshaa galchi": "Enter the item name", "Baay’ina galchi": "Enter the quantity", "Olkaa’ameera": "Saved", "Maqaa galchi": "Enter a name", "Maqaa galchi.": "Enter a name.", "Back-up olkaa’ameera.": "Backup saved.", "Back-up hin milkoofne.": "Backup failed.", "{n} galmee deebi’eera.": "{n} records restored.", "Faayilii kun sirrii miti.": "This file is not valid.", "Gaaffiin kee dhiifameera. Nu qunnamaa, ykn irra deebi’ii ergi.": "Your request was declined. Contact us, or send it again.", "Premium hanga {d} tti.": "Premium until {d}.", "Yeroo bilisaa: guyyaa {n} hafeera.": "Free period: {n} days left.", "Kaffaltii:": "Fee:", "ji’aaf.": "per month.", "Telebirr:": "Telebirr:", "Lakkoofsa Telebirr argachuuf nu qunnamaa.": "Contact us for the Telebirr number.", "Lakkoofsa bilbilaa sirrii galchi.": "Enter a valid phone number.", "Mirkaneessaa jira...": "Checking...", "Lakkoofsa bilbilaa sirrii miti (fkn 0911223344).": "The phone number is not valid (e.g. 0911223344).", "Intarneetii sakatta’i, irra deebi’ii yaali.": "Check your internet and try again.", "Ergaa jira...": "Sending...", "Erguun hin danda’amne. Intarneetii sakatta’i, irra deebi’ii yaali.": "Could not send. Check your internet and try again.", "Galatoomi! Premium banameera.": "Thank you! Premium is now active."}};
+I18.am['Galii waliigalaa']='ጠቅላላ ገቢ';I18.en['Galii waliigalaa']='Total income';I18.am['Baasii waliigalaa']='ጠቅላላ ወጪ';I18.en['Baasii waliigalaa']='Total expenses';
+function T(s){var d=I18[S.lang];return(d&&d[s])||s}
+var ORIG=new WeakMap();
+function walk(){
+  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null),x,list=[];
+  while(x=w.nextNode()){var pe=x.parentNode;if(pe.nodeName==='SCRIPT'||pe.nodeName==='STYLE'||(pe.closest&&pe.closest('.langs')))continue;list.push(x)}
+  list.forEach(function(x){
+    var o=ORIG.get(x);if(o===undefined){o=x.data;ORIG.set(x,o)}
+    var t=o.trim();if(!t)return;
+    var tr=T(t);x.data=tr===t?o:o.replace(t,tr);
+  });
+  document.querySelectorAll('[placeholder]').forEach(function(e){
+    if(e.dataset.ph===undefined)e.dataset.ph=e.getAttribute('placeholder');
+    e.setAttribute('placeholder',T(e.dataset.ph));
+  });
+}
+function paintLang(){document.querySelectorAll('.langs button').forEach(function(b){b.setAttribute('aria-pressed',String((S.lang||'om')===b.dataset.lang))})}
+function buildUnits(){
+  var sel=$('a-unit'),cur=sel.value||'kg:1',a='',b='',ns=[],n;
+  for(n=1;n<=50;n++)ns.push(n);[60,70,80,90,100].forEach(function(x){ns.push(x)});
+  ns.forEach(function(n){a+='<option value="kg:'+n+'">'+T('kg')+' '+n+'</option>';b+='<option value="L:'+n+'">'+T('liitira')+' '+n+'</option>'});
+  sel.innerHTML='<optgroup label="'+T('kg')+'">'+a+'</optgroup><optgroup label="'+T('liitira')+'">'+b+'</optgroup><option value="tokko:1">'+T('tokko')+'</option>';
+  sel.value=cur;if(sel.value!==cur)sel.value='kg:1';
+}
+function setLang(l){S.lang=l;save();document.documentElement.lang=l;buildUnits();walk();paintLang();route();gate()}
 function $(i){return document.getElementById(i)}
 function fmt(n){return Math.round(n).toLocaleString('en-US')}
-function birr(n){return fmt(n)+' birrii'}
+function birr(n){return fmt(n)+' '+T('birrii')}
 function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
 function dstart(ts){var d=new Date(ts);d.setHours(0,0,0,0);return d.getTime()}
 function ymd(ts){var d=new Date(ts);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
@@ -231,13 +263,18 @@ function stockList(){
     if(!x.item||!(x.qty>0))return;
     var k=x.item.trim().toLowerCase()+'|'+(x.unit||'');
     var o=m[k]||(m[k]={name:x.item.trim(),unit:x.unit||'',q:0});
-    o.q+=(x.t==='e'?x.qty:-x.qty);
+    o.q+=(x.t==='e'?base(x):-base(x));
   });
   return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return a.name.localeCompare(b.name)});
 }
+function base(x){return x.qty*(x.size||1)}
 function nq(n){return String(Math.round(n*1000)/1000)}
-function unitLbl(u){return u==='L'?'liitira':(u||'')}
-function itemSub(x){return x.item&&x.qty>0?x.item+' '+nq(x.qty)+' '+unitLbl(x.unit):''}
+function unitLbl(u){return u==='L'?T('liitira'):u==='tokko'?T('tokko'):u==='kg'?T('kg'):(u||'')}
+function itemSub(x){
+  if(!(x.item&&x.qty>0))return '';
+  var sz=x.size||1,u=unitLbl(x.unit);
+  return x.item+' '+(sz===1?nq(x.qty)+' '+u:nq(x.qty)+' × '+nq(sz)+' '+u);
+}
 var kt='h';
 function stockDetail(){
   var m={};
@@ -245,7 +282,7 @@ function stockDetail(){
     if(!x.item||!(x.qty>0))return;
     var k=x.item.trim().toLowerCase()+'|'+(x.unit||'');
     var o=m[k]||(m[k]={name:x.item.trim(),unit:x.unit||'',bq:0,ba:0,sq:0,sa:0});
-    if(x.t==='e'){o.bq+=x.qty;o.ba+=x.amt}else{o.sq+=x.qty;o.sa+=x.amt}
+    if(x.t==='e'){o.bq+=base(x);o.ba+=x.amt}else{o.sq+=base(x);o.sa+=x.amt}
   });
   return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return a.name.localeCompare(b.name)});
 }
@@ -254,39 +291,41 @@ function renderKuusaa(){
   var L=stockDetail(),h='',tot=0,n=0;
   L.forEach(function(o){
     var q,sub,cls='';
-    if(kt==='b'){q=o.bq;if(!(q>0))return;tot+=o.ba;sub='Gatii: '+birr(o.ba)}
-    else if(kt==='g'){q=o.sq;if(!(q>0))return;tot+=o.sa;sub='Galii: '+birr(o.sa)}
-    else{q=o.bq-o.sq;sub='Bitame '+nq(o.bq)+' · Gurgurame '+nq(o.sq);cls=q<0?'out':'in'}
+    if(kt==='b'){q=o.bq;if(!(q>0))return;tot+=o.ba;sub=T('Gatii:')+' '+birr(o.ba)}
+    else if(kt==='g'){q=o.sq;if(!(q>0))return;tot+=o.sa;sub=T('Galii:')+' '+birr(o.sa)}
+    else{q=o.bq-o.sq;sub=T('Bitame')+' '+nq(o.bq)+' · '+T('Gurgurame')+' '+nq(o.sq);cls=q<0?'out':'in'}
     n++;
     h+='<div class="row"><div><span>'+esc(o.name)+'</span><small>'+esc(sub)+'</small></div><b class="'+cls+'">'+nq(q)+' '+esc(unitLbl(o.unit))+'</b></div>';
   });
-  if(kt==='b'){$('k-lbl').textContent='Meeshaaf baasii waliigalaa';$('k-tot').textContent=birr(tot)}
-  else if(kt==='g'){$('k-lbl').textContent='Meeshaa irraa galii waliigalaa';$('k-tot').textContent=birr(tot)}
-  else{$('k-lbl').textContent='Gosa meeshaa kuusaa keessa jiru';$('k-tot').textContent=String(n)}
-  $('k-list').innerHTML=h||'<p class="empty">Galmee hin jiru. Baasii/galii dabaluu irratti maqaa meeshaa fi hanga galchi.</p>';
+  if(kt==='b'){$('k-lbl').textContent=T('Meeshaaf baasii waliigalaa');$('k-tot').textContent=birr(tot)}
+  else if(kt==='g'){$('k-lbl').textContent=T('Meeshaa irraa galii waliigalaa');$('k-tot').textContent=birr(tot)}
+  else{$('k-lbl').textContent=T('Gosa meeshaa kuusaa keessa jiru');$('k-tot').textContent=String(n)}
+  $('k-list').innerHTML=h||'<p class="empty">'+T('Galmee hin jiru. Baasii/galii dabaluu irratti maqaa meeshaa fi hanga galchi.')+'</p>';
 }
 function renderMana(){
   var n=new Date(),t0=dstart(Date.now()),i=sum(t0,t0+DAY,'i'),e=sum(t0,t0+DAY,'e');
-  $('today').textContent=DF[n.getDay()]+', '+n.getDate()+'/'+(n.getMonth()+1)+'/'+n.getFullYear();
-  $('m-profit').textContent=birr(i-e);$('m-in').textContent=fmt(i);$('m-out').textContent=fmt(e);
+  $('today').textContent=T(DF[n.getDay()])+', '+n.getDate()+'/'+(n.getMonth()+1)+'/'+n.getFullYear();
+  var I=sum(0,9e15,'i'),E=sum(0,9e15,'e');
+  $('m-profit').textContent=birr(I-E);$('m-in').textContent=fmt(I);$('m-out').textContent=fmt(E);
+  $('m-today').textContent=T('Har’a')+': '+T('Galii')+' '+fmt(i)+' · '+T('Baasii')+' '+fmt(e);
   var l=S.tx.slice().sort(function(a,b){return b.ts-a.ts}).slice(0,8),h='';
   l.forEach(function(x){
-    var tm=new Date(x.ts),when=dstart(x.ts)===t0?'Har’a':tm.getDate()+'/'+(tm.getMonth()+1);
-    h+='<div class="row"><div><span>'+esc(x.cat)+'</span><small>'+when+(itemSub(x)?' · '+esc(itemSub(x)):'')+(x.note?' · '+esc(x.note):'')+'</small></div>'+
-    '<div style="display:flex;align-items:center;gap:4px"><b class="'+(x.t==='i'?'in':'out')+'">'+(x.t==='i'?'+ ':'- ')+fmt(x.amt)+'</b><button class="del" data-del="'+x.id+'">Haqi</button></div></div>';
+    var tm=new Date(x.ts),when=dstart(x.ts)===t0?T('Har’a'):tm.getDate()+'/'+(tm.getMonth()+1);
+    h+='<div class="row"><div><span>'+esc(T(x.cat))+'</span><small>'+when+(itemSub(x)?' · '+esc(itemSub(x)):'')+(x.note?' · '+esc(x.note):'')+'</small></div>'+
+    '<div style="display:flex;align-items:center;gap:4px"><b class="'+(x.t==='i'?'in':'out')+'">'+(x.t==='i'?'+ ':'- ')+fmt(x.amt)+'</b><button class="del" data-del="'+x.id+'">'+T('Haqi')+'</button></div></div>';
   });
-  $('m-list').innerHTML=h||'<p class="empty">Galmee hin jiru. Gurgurtaa jalqabaa galchi.</p>';
+  $('m-list').innerHTML=h||'<p class="empty">'+T('Galmee hin jiru. Gurgurtaa jalqabaa galchi.')+'</p>';
 }
 
 function openForm(t,dt){
   form.t=t;form.cat=CATS[t][0];
-  $('a-title').textContent=t==='i'?'Galii dabaluu':'Baasii dabaluu';
+  $('a-title').textContent=t==='i'?T('Galii dabaluu'):T('Baasii dabaluu');
   $('a-amt').value='';$('a-item').value='';$('a-qty').value='';$('a-err').textContent='';$('a-date').value=dt||ymd(Date.now());
   var s=$('a-save');s.className='btn '+(t==='i'?'in':'out');
   paintCats();location.hash=t==='i'?'#galii':'#baasii';
 }
 function paintCats(){
-  var h='';CATS[form.t].forEach(function(c){h+='<button class="chip" aria-pressed="'+(c===form.cat)+'" data-cat="'+esc(c)+'">'+esc(c)+'</button>'});
+  var h='';CATS[form.t].forEach(function(c){h+='<button class="chip" aria-pressed="'+(c===form.cat)+'" data-cat="'+esc(c)+'">'+esc(T(c))+'</button>'});
   $('a-cats').innerHTML=h;
   var st=(form.t==='e'&&form.cat==='Meeshaa bitame')||(form.t==='i'&&form.cat==='Meeshaa gurgurame');
   $('a-stock').hidden=!st;
@@ -295,8 +334,8 @@ function paintCats(){
 
 function renderReport(){
   var t0=dstart(Date.now()),end=t0+DAY,labels=[],I=[],E=[],k;
-  if(per==='w'){for(k=6;k>=0;k--){var s=end-(k+1)*DAY;labels.push(DN[new Date(s).getDay()]);I.push(sum(s,s+DAY,'i'));E.push(sum(s,s+DAY,'e'))}}
-  else{for(k=3;k>=0;k--){var s2=end-(k+1)*7*DAY;labels.push('T'+(4-k));I.push(sum(s2,s2+7*DAY,'i'));E.push(sum(s2,s2+7*DAY,'e'))}}
+  if(per==='w'){for(k=6;k>=0;k--){var s=end-(k+1)*DAY;labels.push(T(DN[new Date(s).getDay()]));I.push(sum(s,s+DAY,'i'));E.push(sum(s,s+DAY,'e'))}}
+  else{for(k=3;k>=0;k--){var s2=end-(k+1)*7*DAY;labels.push(T('T')+(4-k));I.push(sum(s2,s2+7*DAY,'i'));E.push(sum(s2,s2+7*DAY,'e'))}}
   var ti=I.reduce(function(a,b){return a+b},0),te=E.reduce(function(a,b){return a+b},0),mx=Math.max.apply(null,I.concat(E,[1]));
   $('r-profit').textContent=birr(ti-te);$('r-in').textContent=fmt(ti);$('r-out').textContent=fmt(te);
   var c='',l='';
@@ -306,7 +345,7 @@ function renderReport(){
   });
   $('r-chart').innerHTML=c;$('r-lbls').innerHTML=l;
   var bi=I.indexOf(Math.max.apply(null,I));
-  $('r-bl').textContent=per==='w'?'Guyyaa galiin ol’aanaa':'Torban galiin ol’aanaa';
+  $('r-bl').textContent=per==='w'?T('Guyyaa galiin ol’aanaa'):T('Torban galiin ol’aanaa');
   $('r-best').textContent=ti>0?labels[bi]+' ('+fmt(I[bi])+')':'-';
   [['t-w','w'],['t-m','m']].forEach(function(p){$(p[0]).setAttribute('aria-pressed',per===p[1])});
 }
@@ -316,15 +355,15 @@ function renderDebts(){
   S.debts.slice().sort(function(a,b){return (a.paid?1:0)-(b.paid?1:0)||b.ts-a.ts}).forEach(function(d){
     if(!d.paid)tot+=d.amt;
     h+='<div class="row"><div class="'+(d.paid?'paid':'')+'"><span>'+esc(d.name)+'</span><small>'+(d.item?esc(d.item)+' · ':'')+birr(d.amt)+'</small></div>'+
-    '<button class="chip" style="padding:0 14px" data-pay="'+d.id+'">'+(d.paid?'Deebisi':'Kaffalame')+'</button></div>';
+    '<button class="chip" style="padding:0 14px" data-pay="'+d.id+'">'+(d.paid?T('Deebisi'):T('Kaffalame'))+'</button></div>';
   });
   $('d-total').textContent=birr(tot);
-  $('d-list').innerHTML=h||'<p class="empty">Liqiin hin jiru. Nama liqii fudhate dabali.</p>';
+  $('d-list').innerHTML=h||'<p class="empty">'+T('Liqiin hin jiru. Nama liqii fudhate dabali.')+'</p>';
 }
 
 function route(){
   var h=(location.hash||'#mana').slice(1);
-  if(h==='galii'||h==='baasii'){var t=h==='galii'?'i':'e';if(form.t!==t||!form.cat){form.t=t;form.cat=CATS[t][0]}$('a-title').textContent=t==='i'?'Galii dabaluu':'Baasii dabaluu';$('a-save').className='btn '+(t==='i'?'in':'out');paintCats();h='add'}
+  if(h==='galii'||h==='baasii'){var t=h==='galii'?'i':'e';if(form.t!==t||!form.cat){form.t=t;form.cat=CATS[t][0]}$('a-title').textContent=t==='i'?T('Galii dabaluu'):T('Baasii dabaluu');$('a-save').className='btn '+(t==='i'?'in':'out');paintCats();h='add'}
   else if(['mana','gabaasa','dhiba','kuusaa'].indexOf(h)<0)h='mana';
   ['mana','add','gabaasa','dhiba','kuusaa'].forEach(function(v){$('v-'+v).hidden=v!==h});
   document.querySelectorAll('nav a').forEach(function(a){a.className=a.getAttribute('data-n')===h?'on':''});
@@ -334,49 +373,50 @@ function route(){
 
 document.addEventListener('click',function(ev){
   var el=ev.target.closest('button');if(!el)return;
+  if(el.dataset.lang){setLang(el.dataset.lang);return}
   if(el.dataset.add)return openForm(el.dataset.add);
   if(el.dataset.cat){form.cat=el.dataset.cat;return paintCats()}
   if(el.dataset.del){
-    if(el.dataset.arm){S.tx=S.tx.filter(function(x){return String(x.id)!==el.dataset.del});save();renderMana();toast('Haqameera');return}
-    el.dataset.arm='1';el.textContent='Mirkaneessi';setTimeout(function(){el.dataset.arm='';el.textContent='Haqi'},3000);return;
+    if(el.dataset.arm){S.tx=S.tx.filter(function(x){return String(x.id)!==el.dataset.del});save();renderMana();toast(T('Haqameera'));return}
+    el.dataset.arm='1';el.textContent=T('Mirkaneessi');setTimeout(function(){el.dataset.arm='';el.textContent=T('Haqi')},3000);return;
   }
-  if(el.dataset.pay){S.debts.forEach(function(d){if(String(d.id)===el.dataset.pay){d.paid=!d.paid;S.tx=S.tx.filter(function(x){return x.debtId!==d.id});if(d.paid){S.tx.push({id:Date.now(),t:'i',amt:d.amt,cat:'Liqii deebi’e',note:d.name+(d.item?' - '+d.item:''),ts:Date.now(),debtId:d.id});toast('Galii keessatti galmaa’eera')}}});save();renderDebts()}
+  if(el.dataset.pay){S.debts.forEach(function(d){if(String(d.id)===el.dataset.pay){d.paid=!d.paid;S.tx=S.tx.filter(function(x){return x.debtId!==d.id});if(d.paid){S.tx.push({id:Date.now(),t:'i',amt:d.amt,cat:'Liqii deebi’e',note:d.name+(d.item?' - '+d.item:''),ts:Date.now(),debtId:d.id});toast(T('Galii keessatti galmaa’eera'))}}});save();renderDebts()}
 });
 $('back').onclick=function(){location.hash='#mana'};
 $('a-amt').oninput=function(){$('a-err').textContent=''};
 $('a-item').addEventListener('change',function(){
   var n=this.value.trim().toLowerCase(),f=stockList().filter(function(o){return o.name.toLowerCase()===n})[0];
-  if(f&&f.unit)$('a-unit').value=f.unit;
+  if(f&&f.unit){var uvv=f.unit+':1';if($('a-unit').querySelector('option[value="'+uvv+'"]'))$('a-unit').value=uvv}
 });
 $('a-save').onclick=function(){
   var v=Number($('a-amt').value);
-  if(!$('a-amt').value||!(v>0)){$('a-err').textContent='Lakkoofsa galchi';return}
+  if(!$('a-amt').value||!(v>0)){$('a-err').textContent=T('Lakkoofsa galchi');return}
   var it=$('a-item').value.trim(),qty=Number($('a-qty').value),stOn=!$('a-stock').hidden;
   if(stOn&&(it||$('a-qty').value)){
-    var em=!it?'Maqaa meeshaa galchi':(!(qty>0)?'Hanga galchi':'');
+    var em=!it?T('Maqaa meeshaa galchi'):(!(qty>0)?T('Baay’ina galchi'):'');
     if(em){$('a-err').textContent=em;toast(em);return}
   }
   var dv=$('a-date').value,ts=Date.now();
   if(dv&&dv!==ymd(ts)){var q=dv.split('-');ts=new Date(+q[0],+q[1]-1,+q[2],12).getTime()}
-  S.tx.push({id:Date.now(),t:form.t,amt:v,cat:form.cat,item:stOn?it:'',qty:stOn&&it?qty:0,unit:stOn&&it?$('a-unit').value:'',ts:ts});
-  save();location.hash='#mana';toast('Olkaa’ameera');
+  S.tx.push({id:Date.now(),t:form.t,amt:v,cat:form.cat,item:stOn?it:'',qty:stOn&&it?qty:0,unit:stOn&&it?$('a-unit').value.split(':')[0]:'',size:stOn&&it?(+$('a-unit').value.split(':')[1]||1):1,ts:ts});
+  save();location.hash='#mana';toast(T('Olkaa’ameera'));
 };
 $('t-w').onclick=function(){per='w';renderReport()};
 $('t-m').onclick=function(){per='m';renderReport()};
 $('d-add').onclick=function(){
   var n=$('d-name').value.trim(),v=Number($('d-amt').value);
-  if(!n){$('d-err').textContent='Maqaa galchi';return}
-  if(!(v>0)){$('d-err').textContent='Lakkoofsa galchi';return}
+  if(!n){$('d-err').textContent=T('Maqaa galchi');return}
+  if(!(v>0)){$('d-err').textContent=T('Lakkoofsa galchi');return}
   $('d-err').textContent='';S.debts.push({id:Date.now(),name:n,item:$('d-item').value.trim(),amt:v,paid:false,ts:Date.now()});
-  $('d-name').value='';$('d-item').value='';$('d-amt').value='';save();renderDebts();toast('Olkaa’ameera');
+  $('d-name').value='';$('d-item').value='';$('d-amt').value='';save();renderDebts();toast(T('Olkaa’ameera'));
 };
 function bmsg(m){$('b-msg').textContent=m;toast(m)}
 $('b-exp').onclick=function(){
   try{
     var bl=new Blob([JSON.stringify(S)],{type:'application/json'}),l=document.createElement('a');
     l.href=URL.createObjectURL(bl);l.download='herrega-backup-'+ymd(Date.now())+'.json';
-    document.body.appendChild(l);l.click();l.remove();bmsg('Back-up olkaa’ameera.');
-  }catch(e){bmsg('Back-up hin milkoofne.')}
+    document.body.appendChild(l);l.click();l.remove();bmsg(T('Back-up olkaa’ameera.'));
+  }catch(e){bmsg(T('Back-up hin milkoofne.'))}
 };
 $('b-imp').onclick=function(){$('b-file').click()};
 $('b-file').onchange=function(){
@@ -387,10 +427,10 @@ $('b-file').onchange=function(){
       var p=JSON.parse(r.result);if(!p||!Array.isArray(p.tx)||!Array.isArray(p.debts))throw 0;
       var ids={},n=0;
       S.tx.forEach(function(x){ids['t'+x.id]=1});S.debts.forEach(function(x){ids['d'+x.id]=1});
-      p.tx.forEach(function(x){if(x&&typeof x.id==='number'&&typeof x.amt==='number'&&x.amt>0&&typeof x.ts==='number'&&typeof x.cat==='string'&&!ids['t'+x.id]){S.tx.push({id:x.id,t:x.t==='i'?'i':'e',amt:x.amt,cat:x.cat,note:typeof x.note==='string'?x.note:'',ts:x.ts,item:typeof x.item==='string'?x.item.slice(0,60):'',qty:typeof x.qty==='number'?x.qty:0,unit:typeof x.unit==='string'?x.unit.slice(0,10):'',debtId:typeof x.debtId==='number'?x.debtId:undefined});n++}});
+      p.tx.forEach(function(x){if(x&&typeof x.id==='number'&&typeof x.amt==='number'&&x.amt>0&&typeof x.ts==='number'&&typeof x.cat==='string'&&!ids['t'+x.id]){S.tx.push({id:x.id,t:x.t==='i'?'i':'e',amt:x.amt,cat:x.cat,note:typeof x.note==='string'?x.note:'',ts:x.ts,item:typeof x.item==='string'?x.item.slice(0,60):'',qty:typeof x.qty==='number'?x.qty:0,unit:typeof x.unit==='string'?x.unit.slice(0,10):'',size:typeof x.size==='number'&&x.size>0?x.size:1,debtId:typeof x.debtId==='number'?x.debtId:undefined});n++}});
       p.debts.forEach(function(x){if(x&&typeof x.id==='number'&&typeof x.amt==='number'&&x.amt>0&&typeof x.name==='string'&&!ids['d'+x.id]){S.debts.push({id:x.id,name:x.name,item:typeof x.item==='string'?x.item:'',amt:x.amt,paid:!!x.paid,ts:typeof x.ts==='number'?x.ts:Date.now()});n++}});
-      save();renderMana();bmsg(n+' galmee deebi’eera.');
-    }catch(e){bmsg('Faayilii kun sirrii miti.')}
+      save();renderMana();bmsg(T('{n} galmee deebi’eera.').replace('{n}',n));
+    }catch(e){bmsg(T('Faayilii kun sirrii miti.'))}
     inp.value='';
   };
   r.readAsText(f);
@@ -411,42 +451,42 @@ function apply(r){
 function gate(){
   var c=S.cfg||{},td=+c.trial_days||30,now=nowMs();
   if(now>(S.seen||0)){S.seen=now;save()}
-  $('reg-days').textContent=td;
+  $('reg-p').textContent=T('Guyyaa {n} bilisaan fayyadami. Jalqabuuf maqaa fi lakkoofsa bilbilaa kee galchi.').replace('{n}',td);
   if(!S.reg){$('reg').hidden=false;$('lock').hidden=true;$('m-trial').textContent='';return}
   $('reg').hidden=true;
   var tEnd=S.ts+td*DAY,pu=S.paidUntil||0,until=Math.max(tEnd,pu),open=now<until;
   $('lock').hidden=open&&!payView;$('l-close').hidden=!open;
-  $('l-h').textContent=open?'Kaffaltii ji’aa':'Yeroon bilisaa xumurameera';
-  $('l-p').textContent=open?'Yeroon bilisaa itti fufaa jira. Dursitee kaffaluu yoo barbaadde, asitti ni dandeessa.':'Ji’a tokkoof bilisaan fayyadamteetta. Itti fufuuf kaffaltii ji’aa kaffali.';
+  $('l-h').textContent=open?T('Kaffaltii ji’aa'):T('Yeroon bilisaa xumurameera');
+  $('l-p').textContent=open?T('Yeroon bilisaa itti fufaa jira. Dursitee kaffaluu yoo barbaadde, asitti ni dandeessa.'):T('Yeroon bilisaa xumurameera. Itti fufuuf kaffaltii ji’aa kaffali.');
   var wt=!!S.reqSent&&S.reqStatus!=='rejected';
   $('l-form').hidden=wt;$('l-wait').hidden=!wt;
-  if(S.reqStatus==='rejected'&&!wt)$('l-msg').textContent='Gaaffiin kee dhiifameera. Nu qunnamaa, ykn irra deebi’ii ergi.';
-  $('m-trial').textContent=open?(pu>tEnd?'Premium hanga '+dstr(pu)+' tti.':'Yeroo bilisaa: guyyaa '+Math.ceil((until-now)/DAY)+' hafeera.'):'';
-  $('l-pay').textContent=(c.price?'Kaffaltii: '+(/^\d+$/.test(c.price)?c.price+' birrii':c.price)+' ji’aaf. ':'')+(c.phone?'Telebirr: '+c.phone+(c.name?' ('+c.name+')':'')+'.':'Lakkoofsa Telebirr argachuuf nu qunnamaa.');
+  if(S.reqStatus==='rejected'&&!wt)$('l-msg').textContent=T('Gaaffiin kee dhiifameera. Nu qunnamaa, ykn irra deebi’ii ergi.');
+  $('m-trial').textContent=open?(pu>tEnd?T('Premium hanga {d} tti.').replace('{d}',dstr(pu)):T('Yeroo bilisaa: guyyaa {n} hafeera.').replace('{n}',Math.ceil((until-now)/DAY))):'';
+  $('l-pay').textContent=(c.price?T('Kaffaltii:')+' '+(/^\d+$/.test(c.price)?c.price+' '+T('birrii'):c.price)+' '+T('ji’aaf.')+' ':'')+(c.phone?T('Telebirr:')+' '+c.phone+(c.name?' ('+c.name+')':'')+'.':T('Lakkoofsa Telebirr argachuuf nu qunnamaa.'));
 }
 $('reg-go').onclick=function(){
   var n=$('reg-name').value.trim(),p=$('reg-ph').value.trim();
-  if(n.length<2){$('reg-msg').textContent='Maqaa galchi.';return}
-  if(p.replace(/\D/g,'').length<9){$('reg-msg').textContent='Lakkoofsa bilbilaa sirrii galchi.';return}
-  $('reg-msg').textContent='Mirkaneessaa jira...';
+  if(n.length<2){$('reg-msg').textContent=T('Maqaa galchi.');return}
+  if(p.replace(/\D/g,'').length<9){$('reg-msg').textContent=T('Lakkoofsa bilbilaa sirrii galchi.');return}
+  $('reg-msg').textContent=T('Mirkaneessaa jira...');
   rpc('register_member',{p_id:devId(),p_name:n,p_phone:p}).then(function(r){
     apply(r);$('reg-msg').textContent='';gate();
   }).catch(function(e){
     var m=e&&e.message;
-    $('reg-msg').textContent=m==='invalid_phone'?'Lakkoofsa bilbilaa sirrii miti (fkn 0911223344).':'Intarneetii sakatta’i, irra deebi’ii yaali.';
+    $('reg-msg').textContent=m==='invalid_phone'?T('Lakkoofsa bilbilaa sirrii miti (fkn 0911223344).'):T('Intarneetii sakatta’i, irra deebi’ii yaali.');
   });
 };
 $('l-go').onclick=function(){
-  $('l-msg').textContent='Ergaa jira...';
+  $('l-msg').textContent=T('Ergaa jira...');
   rpc('request_access',{p_id:devId(),p_ref:$('l-ref').value.trim()}).then(function(){
     S.reqSent=Date.now();S.reqStatus='';save();$('l-msg').textContent='';gate();
-  }).catch(function(){$('l-msg').textContent='Erguun hin danda’amne. Intarneetii sakatta’i, irra deebi’ii yaali.'});
+  }).catch(function(){$('l-msg').textContent=T('Erguun hin danda’amne. Intarneetii sakatta’i, irra deebi’ii yaali.')});
 };
 $('l-re').onclick=function(){S.reqSent=0;S.reqStatus='';save();gate()};
 function refresh(){
   rpc('check_access',{p_id:devId()}).then(function(r){
     var was=S.paidUntil||0;
-    if(apply(r)){gate();if((S.paidUntil||0)>was&&!$('lock').hidden)toast('Galatoomi! Premium banameera.')}
+    if(apply(r)){gate();if((S.paidUntil||0)>was&&!$('lock').hidden)toast(T('Galatoomi! Premium banameera.'))}
   }).catch(function(){});
 }
 setInterval(function(){if(!$('lock').hidden||!$('reg').hidden)refresh()},15000);
@@ -470,6 +510,7 @@ $('k-g').onclick=function(){kt='g';renderKuusaa()};
 $('k-h').onclick=function(){kt='h';renderKuusaa()};
 window.addEventListener('hashchange',route);
 route();
+document.documentElement.lang=S.lang||'om';buildUnits();walk();paintLang();
 </script>
 </body>
 </html>
