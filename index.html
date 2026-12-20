@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0F6B45">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Herrega koo">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Hanken+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
@@ -89,7 +95,15 @@ nav a.on{color:var(--g);background:var(--gbg)}
   <p class="mut" id="today"></p>
   <h1>Herrega koo</h1>
   <p class="mut" id="m-trial"></p>
-  <button class="btn" id="m-pay" style="margin-top:8px;min-height:44px">Kaffaltii fi Premium</button>
+  <button class="btn in" id="install-app"
+style="margin-top:8px;min-height:48px">
+📲 INSTALL HERREGA KOO
+</button>
+
+<button class="btn" id="m-pay"
+style="margin-top:8px;min-height:44px">
+Kaffaltii fi Premium
+</button>
   <div class="hero"><p class="mut">Bu’aa waliigalaa</p><p class="big" id="m-profit"></p></div>
   <div class="grid">
     <div class="stat"><span class="mut">Galii waliigalaa</span><b class="in" id="m-in"></b></div>
@@ -519,6 +533,38 @@ $('k-h').onclick=function(){kt='h';renderKuusaa()};
 window.addEventListener('hashchange',route);
 route();
 document.documentElement.lang=S.lang||'om';buildUnits();walk();paintLang();
+let installPrompt = null;
+
+const installButton = document.getElementById("install-app");
+
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  installPrompt = event;
+  installButton.hidden = false;
+});
+
+installButton.onclick = async () => {
+  if (!installPrompt) {
+    alert("Chrome menu keessaa Add to Home screen filadhu.");
+    return;
+  }
+
+  installPrompt.prompt();
+  await installPrompt.userChoice;
+  installPrompt = null;
+  installButton.hidden = true;
+};
+
+window.addEventListener("appinstalled", () => {
+  installButton.hidden = true;
+});
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .catch(error => console.error("SW error:", error));
+  });
+}
 </script>
 </body>
 </html>
