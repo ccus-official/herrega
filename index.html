@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#0F6B45">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Herrega koo">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -95,10 +95,9 @@ nav a.on{color:var(--g);background:var(--gbg)}
   <p class="mut" id="today"></p>
   <h1>Herrega koo</h1>
   <p class="mut" id="m-trial"></p>
-  <button class="btn" id="m-pay"
-style="margin-top:8px;min-height:44px">
-Kaffaltii fi Premium
-</button>
+  <button class="btn" id="install-app" hidden style="margin-top:8px;min-height:48px">Appii telefoonii irratti kuusi</button>
+  <div id="inapp" hidden style="margin-top:8px;background:var(--gbg);border-radius:16px;padding:12px 14px"><p class="mut" style="color:var(--ink)">Appii kana kuusuuf Chrome keessatti bani.</p><button class="btn in" id="inapp-go" style="margin-top:8px;min-height:44px">Chrome keessatti bani</button></div>
+  <button class="btn" id="m-pay" style="margin-top:8px;min-height:44px">Kaffaltii fi Premium</button>
   <div class="hero"><p class="mut">Bu’aa waliigalaa</p><p class="big" id="m-profit"></p></div>
   <div class="grid">
     <div class="stat"><span class="mut">Galii waliigalaa</span><b class="in" id="m-in"></b></div>
@@ -218,6 +217,15 @@ Kaffaltii fi Premium
     <button class="btn" id="l-bk" style="margin-top:8px">Back-up buusi</button>
   </div>
 </div>
+<div id="sync" class="lock" hidden>
+  <div>
+    <h1>Intarneetii barbaachisa</h1>
+    <p>Guyyaa baay’ee intarneetii malee turte. Herrega kee mirkaneessuuf intarneetii banii irra deebi’ii yaali.</p>
+    <button class="btn in" id="sy-go" style="margin-top:14px">Irra deebi’ii ilaali</button>
+    <p class="mut" style="margin-top:22px">Galmeen kee hin dhabamne. Back-up gochuu dandeessa:</p>
+    <button class="btn" id="sy-bk" style="margin-top:8px">Back-up buusi</button>
+  </div>
+</div>
 <div id="toast" role="status"></div>
 <nav>
   <a href="#mana" data-n="mana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Mana</span></a>
@@ -233,6 +241,16 @@ if(!S.cfg)S.cfg={trial_days:30,price:'',phone:''};
 var I18={"am": {"Herrega koo": "የእኔ ሂሳብ", "Kaffaltii fi Premium": "ክፍያና ፕሪሚየም", "Bu’aa har’aa": "የዛሬ ትርፍ", "Galii": "ገቢ", "Baasii": "ወጪ", "Galii dabaluu": "ገቢ ጨምር", "Baasii dabaluu": "ወጪ ጨምር", "Galmee dhiyoo": "የቅርብ ጊዜ መዝገቦች", "Back-up": "ምትኬ", "Telefoonii yoo jijjirte ykn browser yoo haqxe, galmeen kee akka hin dhabamne back-up godhi.": "ስልክ ከቀየርክ ወይም ብራውዘር ካጠፋህ መዝገብህ እንዳይጠፋ ምትኬ አስቀምጥ።", "Back-up buusi": "ምትኬ አውርድ", "Back-up deebisi": "ምትኬ መልስ", "Deebi’i": "ተመለስ", "Ramaddii": "ምድብ", "Maqaa meeshaa (kuusaa to’achuuf)": "የዕቃ ስም (ክምችት ለመከታተል)", "Ashaboo": "ቡና", "Baay’ina": "ብዛት", "Safartuu": "መለኪያ", "kg": "ኪ.ግ", "liitira": "ሊትር", "tokko": "ቁጥር", "Birr": "ብር", "Guyyaa": "ቀን", "Olkaa’i": "አስቀምጥ", "Gabaasa": "ሪፖርት", "Torban": "ሳምንት", "Ji’a": "ወር", "Bu’aa waliigalaa": "ጠቅላላ ትርፍ", "Liqii namoota biraaf kenname": "ለሌሎች የተሰጠ ብድር", "Kaffalamuu qaba": "መከፈል ያለበት", "Maqaa": "ስም", "Tolasaa": "አበበ", "Meeshaa liqii fudhate": "የወሰደው ዕቃ", "Shukkaara kiilo 2": "ስኳር 2 ኪሎ", "Hammam qarshii (birrii)": "ስንት ብር", "Liqii dabaluu": "ብድር ጨምር", "Tarree": "ዝርዝር", "Meeshaa": "ዕቃ", "Bitame": "የተገዛ", "Gurgurame": "የተሸጠ", "Hafe": "የቀረ", "Baga nagaan dhuftan": "እንኳን በደህና መጡ", "Guyyaa {n} bilisaan fayyadami. Jalqabuuf maqaa fi lakkoofsa bilbilaa kee galchi.": "ለ{n} ቀን በነፃ ተጠቀም። ለመጀመር ስምህንና ስልክ ቁጥርህን አስገባ።", "Lakkoofsa bilbilaa": "ስልክ ቁጥር", "Jalqabi": "ጀምር", "Intarneetii barbaachisa (altokko qofa). Lakkoofsa bilbilaa kee yeroo bilisaa to’achuuf qofa fayyadama.": "ኢንተርኔት ያስፈልጋል (አንድ ጊዜ ብቻ)። ስልክ ቁጥርህ የነፃ ጊዜን ለመከታተል ብቻ ይውላል።", "Cufi": "ዝጋ", "Yeroon bilisaa xumurameera": "የነፃ ጊዜው አብቅቷል", "Yeroon bilisaa xumurameera. Itti fufuuf kaffaltii ji’aa kaffali.": "የነፃ ጊዜው አብቅቷል። ለመቀጠል ወርሃዊ ክፍያ ክፈል።", "Yeroon bilisaa itti fufaa jira. Dursitee kaffaluu yoo barbaadde, asitti ni dandeessa.": "የነፃ ጊዜህ ቀጥሏል። አስቀድመህ መክፈል ከፈለግህ እዚህ ትችላለህ።", "Kaffaltii ji’aa": "ወርሃዊ ክፍያ", "Kaffaltee booda lakkoofsa mirkaneessaa Telebirr (yoo qabaatte) galchii gaaffii ergi. Admin yeroo mirkaneessu app ofumaan banama.": "ከከፈልክ በኋላ የቴሌብር ማረጋገጫ ቁጥር (ካለህ) አስገብተህ ጥያቄ ላክ። አስተዳዳሪው ሲያረጋግጥ መተግበሪያው በራሱ ይከፈታል።", "Lakkoofsa mirkaneessaa Telebirr (hin dirqamu)": "የቴሌብር ማረጋገጫ ቁጥር (አማራጭ)", "Gaaffii ergi": "ጥያቄ ላክ", "Gaaffiin kee ergameera.": "ጥያቄህ ተልኳል።", "Admin mirkaneessuu eegi. Mirkanaa’ee yeroo, app ofumaan banama.": "አስተዳዳሪው እስኪያረጋግጥ ጠብቅ። ሲረጋገጥ መተግበሪያው በራሱ ይከፈታል።", "Irra deebi’ii ergi": "እንደገና ላክ", "Galmeen kee hin dhabamne. Back-up gochuu dandeessa:": "መዝገብህ አልጠፋም። ምትኬ ማስቀመጥ ትችላለህ፦", "Mana": "መነሻ", "Liqii": "ብድር", "birrii": "ብር", "Meeshaa gurgurame": "የተሸጠ ዕቃ", "Liqii deebi’e": "የተመለሰ ብድር", "Kan biraa": "ሌላ", "Meeshaa bitame": "የተገዛ ዕቃ", "Kiraa": "ኪራይ", "Kaffaltii hojjetaa": "የሠራተኛ ክፍያ", "Geejjiba": "ትራንስፖርት", "Ibsaa fi bishaan": "መብራትና ውሃ", "Dil": "እሑ", "Wix": "ሰኞ", "Kib": "ማክ", "Roo": "ረቡ", "Kam": "ሐሙ", "Jim": "ዓር", "San": "ቅዳ", "Dilbata": "እሁድ", "Wiixata": "ሰኞ", "Kibxata": "ማክሰኞ", "Roobii": "ረቡዕ", "Kamisa": "ሐሙስ", "Jimaata": "ዓርብ", "Sanbata": "ቅዳሜ", "T": "ሳ", "Gatii:": "ዋጋ፦", "Galii:": "ገቢ፦", "Meeshaaf baasii waliigalaa": "ለዕቃ የወጣ ጠቅላላ", "Meeshaa irraa galii waliigalaa": "ከዕቃ የተገኘ ጠቅላላ ገቢ", "Gosa meeshaa kuusaa keessa jiru": "በክምችት ያሉ የዕቃ ዓይነቶች", "Galmee hin jiru. Baasii/galii dabaluu irratti maqaa meeshaa fi hanga galchi.": "መዝገብ የለም። ገቢ ወይም ወጪ ስትጨምር የዕቃ ስምና ብዛት አስገባ።", "Galmee hin jiru. Gurgurtaa jalqabaa galchi.": "መዝገብ የለም። የመጀመሪያ ሽያጭህን አስገባ።", "Liqiin hin jiru. Nama liqii fudhate dabali.": "ብድር የለም። ብድር የወሰደ ሰው ጨምር።", "Har’a": "ዛሬ", "Guyyaa galiin ol’aanaa": "ከፍተኛ ገቢ ያለው ቀን", "Torban galiin ol’aanaa": "ከፍተኛ ገቢ ያለው ሳምንት", "Deebisi": "መልስ", "Kaffalame": "ተከፍሏል", "Mirkaneessi": "አረጋግጥ", "Haqi": "ሰርዝ", "Haqameera": "ተሰርዟል", "Galii keessatti galmaa’eera": "በገቢ ውስጥ ተመዝግቧል", "Lakkoofsa galchi": "ቁጥር አስገባ", "Maqaa meeshaa galchi": "የዕቃ ስም አስገባ", "Baay’ina galchi": "ብዛት አስገባ", "Olkaa’ameera": "ተቀምጧል", "Maqaa galchi": "ስም አስገባ", "Maqaa galchi.": "ስም አስገባ።", "Back-up olkaa’ameera.": "ምትኬ ተቀምጧል።", "Back-up hin milkoofne.": "ምትኬ አልተሳካም።", "{n} galmee deebi’eera.": "{n} መዝገቦች ተመልሰዋል።", "Faayilii kun sirrii miti.": "ይህ ፋይል ትክክል አይደለም።", "Gaaffiin kee dhiifameera. Nu qunnamaa, ykn irra deebi’ii ergi.": "ጥያቄህ ውድቅ ተደርጓል። ያግኙን፣ ወይም እንደገና ላክ።", "Premium hanga {d} tti.": "ፕሪሚየም እስከ {d}።", "Yeroo bilisaa: guyyaa {n} hafeera.": "የነፃ ጊዜ፦ {n} ቀን ቀርቷል።", "Kaffaltii:": "ክፍያ፦", "ji’aaf.": "በወር።", "Telebirr:": "ቴሌብር፦", "Lakkoofsa Telebirr argachuuf nu qunnamaa.": "የቴሌብር ቁጥር ለማግኘት ያግኙን።", "Lakkoofsa bilbilaa sirrii galchi.": "ትክክለኛ ስልክ ቁጥር አስገባ።", "Mirkaneessaa jira...": "በማረጋገጥ ላይ...", "Lakkoofsa bilbilaa sirrii miti (fkn 0911223344).": "ስልክ ቁጥሩ ትክክል አይደለም (ለምሳሌ 0911223344)።", "Intarneetii sakatta’i, irra deebi’ii yaali.": "ኢንተርኔትህን አረጋግጥና እንደገና ሞክር።", "Ergaa jira...": "በመላክ ላይ...", "Erguun hin danda’amne. Intarneetii sakatta’i, irra deebi’ii yaali.": "መላክ አልተቻለም። ኢንተርኔትህን አረጋግጥና እንደገና ሞክር።", "Galatoomi! Premium banameera.": "አመሰግናለሁ! ፕሪሚየም ተከፍቷል።"}, "en": {"Herrega koo": "My Books", "Kaffaltii fi Premium": "Payment & Premium", "Bu’aa har’aa": "Today’s profit", "Galii": "Income", "Baasii": "Expenses", "Galii dabaluu": "Add income", "Baasii dabaluu": "Add expense", "Galmee dhiyoo": "Recent entries", "Back-up": "Backup", "Telefoonii yoo jijjirte ykn browser yoo haqxe, galmeen kee akka hin dhabamne back-up godhi.": "Back up your records so you do not lose them if you change phones or clear your browser.", "Back-up buusi": "Download backup", "Back-up deebisi": "Restore backup", "Deebi’i": "Back", "Ramaddii": "Category", "Maqaa meeshaa (kuusaa to’achuuf)": "Item name (to track stock)", "Ashaboo": "Coffee", "Baay’ina": "Quantity", "Safartuu": "Unit", "kg": "kg", "liitira": "liters", "tokko": "pieces", "Birr": "Amount (birr)", "Guyyaa": "Date", "Olkaa’i": "Save", "Gabaasa": "Reports", "Torban": "Week", "Ji’a": "Month", "Bu’aa waliigalaa": "Total profit", "Liqii namoota biraaf kenname": "Credit given to others", "Kaffalamuu qaba": "Still owed", "Maqaa": "Name", "Tolasaa": "Abebe", "Meeshaa liqii fudhate": "Item taken on credit", "Shukkaara kiilo 2": "Sugar 2 kg", "Hammam qarshii (birrii)": "Amount (birr)", "Liqii dabaluu": "Add credit", "Tarree": "List", "Meeshaa": "Items", "Bitame": "Bought", "Gurgurame": "Sold", "Hafe": "Remaining", "Baga nagaan dhuftan": "Welcome", "Guyyaa {n} bilisaan fayyadami. Jalqabuuf maqaa fi lakkoofsa bilbilaa kee galchi.": "Use it free for {n} days. To start, enter your name and phone number.", "Lakkoofsa bilbilaa": "Phone number", "Jalqabi": "Start", "Intarneetii barbaachisa (altokko qofa). Lakkoofsa bilbilaa kee yeroo bilisaa to’achuuf qofa fayyadama.": "Internet is needed (one time only). Your phone number is only used to track the free period.", "Cufi": "Close", "Yeroon bilisaa xumurameera": "Your free period has ended", "Yeroon bilisaa xumurameera. Itti fufuuf kaffaltii ji’aa kaffali.": "Your free period has ended. To continue, pay the monthly fee.", "Yeroon bilisaa itti fufaa jira. Dursitee kaffaluu yoo barbaadde, asitti ni dandeessa.": "Your free period is still running. You can pay in advance here.", "Kaffaltii ji’aa": "Monthly payment", "Kaffaltee booda lakkoofsa mirkaneessaa Telebirr (yoo qabaatte) galchii gaaffii ergi. Admin yeroo mirkaneessu app ofumaan banama.": "After paying, enter the Telebirr confirmation number (if you have one) and send a request. When the admin confirms, the app opens by itself.", "Lakkoofsa mirkaneessaa Telebirr (hin dirqamu)": "Telebirr confirmation number (optional)", "Gaaffii ergi": "Send request", "Gaaffiin kee ergameera.": "Your request has been sent.", "Admin mirkaneessuu eegi. Mirkanaa’ee yeroo, app ofumaan banama.": "Wait for the admin to confirm. Once confirmed, the app opens by itself.", "Irra deebi’ii ergi": "Send again", "Galmeen kee hin dhabamne. Back-up gochuu dandeessa:": "Your records are safe. You can back them up:", "Mana": "Home", "Liqii": "Credit", "birrii": "birr", "Meeshaa gurgurame": "Items sold", "Liqii deebi’e": "Credit repaid", "Kan biraa": "Other", "Meeshaa bitame": "Items bought", "Kiraa": "Rent", "Kaffaltii hojjetaa": "Staff pay", "Geejjiba": "Transport", "Ibsaa fi bishaan": "Electricity & water", "Dil": "Sun", "Wix": "Mon", "Kib": "Tue", "Roo": "Wed", "Kam": "Thu", "Jim": "Fri", "San": "Sat", "Dilbata": "Sunday", "Wiixata": "Monday", "Kibxata": "Tuesday", "Roobii": "Wednesday", "Kamisa": "Thursday", "Jimaata": "Friday", "Sanbata": "Saturday", "T": "W", "Gatii:": "Cost:", "Galii:": "Income:", "Meeshaaf baasii waliigalaa": "Total spent on items", "Meeshaa irraa galii waliigalaa": "Total income from items", "Gosa meeshaa kuusaa keessa jiru": "Item types in stock", "Galmee hin jiru. Baasii/galii dabaluu irratti maqaa meeshaa fi hanga galchi.": "No entries. When adding income or expenses, enter the item name and quantity.", "Galmee hin jiru. Gurgurtaa jalqabaa galchi.": "No entries yet. Add your first sale.", "Liqiin hin jiru. Nama liqii fudhate dabali.": "No credit recorded. Add someone who took credit.", "Har’a": "Today", "Guyyaa galiin ol’aanaa": "Best day", "Torban galiin ol’aanaa": "Best week", "Deebisi": "Undo", "Kaffalame": "Paid", "Mirkaneessi": "Confirm", "Haqi": "Delete", "Haqameera": "Deleted", "Galii keessatti galmaa’eera": "Recorded in income", "Lakkoofsa galchi": "Enter an amount", "Maqaa meeshaa galchi": "Enter the item name", "Baay’ina galchi": "Enter the quantity", "Olkaa’ameera": "Saved", "Maqaa galchi": "Enter a name", "Maqaa galchi.": "Enter a name.", "Back-up olkaa’ameera.": "Backup saved.", "Back-up hin milkoofne.": "Backup failed.", "{n} galmee deebi’eera.": "{n} records restored.", "Faayilii kun sirrii miti.": "This file is not valid.", "Gaaffiin kee dhiifameera. Nu qunnamaa, ykn irra deebi’ii ergi.": "Your request was declined. Contact us, or send it again.", "Premium hanga {d} tti.": "Premium until {d}.", "Yeroo bilisaa: guyyaa {n} hafeera.": "Free period: {n} days left.", "Kaffaltii:": "Fee:", "ji’aaf.": "per month.", "Telebirr:": "Telebirr:", "Lakkoofsa Telebirr argachuuf nu qunnamaa.": "Contact us for the Telebirr number.", "Lakkoofsa bilbilaa sirrii galchi.": "Enter a valid phone number.", "Mirkaneessaa jira...": "Checking...", "Lakkoofsa bilbilaa sirrii miti (fkn 0911223344).": "The phone number is not valid (e.g. 0911223344).", "Intarneetii sakatta’i, irra deebi’ii yaali.": "Check your internet and try again.", "Ergaa jira...": "Sending...", "Erguun hin danda’amne. Intarneetii sakatta’i, irra deebi’ii yaali.": "Could not send. Check your internet and try again.", "Galatoomi! Premium banameera.": "Thank you! Premium is now active."}};
 I18.am['Galii waliigalaa']='ጠቅላላ ገቢ';I18.en['Galii waliigalaa']='Total income';I18.am['Baasii waliigalaa']='ጠቅላላ ወጪ';I18.en['Baasii waliigalaa']='Total expenses';
 I18.am['Hanga guutuu:']='ጠቅላላ መጠን፦';I18.en['Hanga guutuu:']='Total amount:';
+I18.am['Appii telefoonii irratti kuusi']='መተግበሪያውን በስልክ ላይ ጫን';I18.en['Appii telefoonii irratti kuusi']='Install the app on your phone';
+I18.am['Safari keessatti Share tuqiitii "Add to Home Screen" filadhu.']='በSafari ውስጥ Share ን ነክተህ "Add to Home Screen" ምረጥ።';I18.en['Safari keessatti Share tuqiitii "Add to Home Screen" filadhu.']='In Safari, tap Share, then choose "Add to Home Screen".';
+I18.am['Chrome menu (⋮) tuqiitii "Install app" ykn "Add to Home screen" filadhu.']='የChrome ምናሌን (⋮) ነክተህ "Install app" ወይም "Add to Home screen" ምረጥ።';I18.en['Chrome menu (⋮) tuqiitii "Install app" ykn "Add to Home screen" filadhu.']='Tap the Chrome menu (⋮), then choose "Install app" or "Add to Home screen".';
+I18.am['Appii kana kuusuuf Chrome keessatti bani.']='ይህን መተግበሪያ ለመጫን በChrome ክፈተው።';I18.en['Appii kana kuusuuf Chrome keessatti bani.']='Open this in Chrome to install the app.';
+I18.am['Chrome keessatti bani']='በChrome ክፈት';I18.en['Chrome keessatti bani']='Open in Chrome';
+I18.am['Intarneetii barbaachisa']='ኢንተርኔት ያስፈልጋል';I18.en['Intarneetii barbaachisa']='Internet needed';
+I18.am['Guyyaa baay’ee intarneetii malee turte. Herrega kee mirkaneessuuf intarneetii banii irra deebi’ii yaali.']='ለብዙ ቀናት ያለ ኢንተርኔት ቆይተሃል። ሂሳብህን ለማረጋገጥ ኢንተርኔት አብራና እንደገና ሞክር።';I18.en['Guyyaa baay’ee intarneetii malee turte. Herrega kee mirkaneessuuf intarneetii banii irra deebi’ii yaali.']='You have been offline for many days. Turn on the internet to confirm your account, then try again.';
+I18.am['Irra deebi’ii ilaali']='እንደገና ሞክር';I18.en['Irra deebi’ii ilaali']='Try again';
+I18.am['Lakkoofsa kanaan bilbila baay’ee galmaa’eera. Nu qunnamaa.']='በዚህ ስልክ ቁጥር ብዙ ስልኮች ተመዝግበዋል። ያግኙን።';I18.en['Lakkoofsa kanaan bilbila baay’ee galmaa’eera. Nu qunnamaa.']='Too many phones are registered with this number. Please contact us.';
+I18.am['Yeroo muraasa booda irra deebi’ii yaali.']='ከጥቂት ጊዜ በኋላ እንደገና ሞክር።';I18.en['Yeroo muraasa booda irra deebi’ii yaali.']='Please try again in a few minutes.';
 function T(s){var d=I18[S.lang];return(d&&d[s])||s}
 var ORIG=new WeakMap();
 function walk(){
@@ -460,7 +478,7 @@ var payView=false;
 function nowMs(){var t=Date.now()+(S.off||0);if(S.seen&&t<S.seen)t=S.seen;return t}
 function apply(r){
   if(!r||!r.registered)return false;
-  S.reg=1;S.ts=r.trial_start;S.paidUntil=r.paid_until||0;S.off=r.now-Date.now();
+  S.reg=1;S.ts=r.trial_start;S.paidUntil=r.paid_until||0;S.off=r.now-Date.now();S.syncAt=r.now;
   if(r.status==='rejected')S.reqStatus='rejected';
   else if(r.status==='pending'&&!S.reqSent){S.reqSent=Date.now();S.reqStatus=''}
   save();return true;
@@ -471,6 +489,9 @@ function gate(){
   $('reg-p').textContent=T('Guyyaa {n} bilisaan fayyadami. Jalqabuuf maqaa fi lakkoofsa bilbilaa kee galchi.').replace('{n}',td);
   if(!S.reg){$('reg').hidden=false;$('lock').hidden=true;$('m-trial').textContent='';return}
   $('reg').hidden=true;
+  var stale=!!S.syncAt&&(now-S.syncAt)>7*DAY;
+  $('sync').hidden=!stale;
+  if(stale){$('lock').hidden=true;return}
   var tEnd=S.ts+td*DAY,pu=S.paidUntil||0,until=Math.max(tEnd,pu),open=now<until;
   $('lock').hidden=open&&!payView;$('l-close').hidden=!open;
   $('l-h').textContent=open?T('Kaffaltii ji’aa'):T('Yeroon bilisaa xumurameera');
@@ -490,7 +511,7 @@ $('reg-go').onclick=function(){
     apply(r);$('reg-msg').textContent='';gate();
   }).catch(function(e){
     var m=e&&e.message;
-    $('reg-msg').textContent=m==='invalid_phone'?T('Lakkoofsa bilbilaa sirrii miti (fkn 0911223344).'):T('Intarneetii sakatta’i, irra deebi’ii yaali.');
+    $('reg-msg').textContent=m==='invalid_phone'?T('Lakkoofsa bilbilaa sirrii miti (fkn 0911223344).'):m==='too_many_devices'?T('Lakkoofsa kanaan bilbila baay’ee galmaa’eera. Nu qunnamaa.'):m==='busy'?T('Yeroo muraasa booda irra deebi’ii yaali.'):T('Intarneetii sakatta’i, irra deebi’ii yaali.');
   });
 };
 $('l-go').onclick=function(){
@@ -510,6 +531,8 @@ setInterval(function(){if(!$('lock').hidden||!$('reg').hidden)refresh()},15000);
 $('m-pay').onclick=function(){payView=true;gate();window.scrollTo(0,0)};
 $('l-close').onclick=function(){payView=false;gate()};
 $('l-bk').onclick=function(){$('b-exp').click()};
+$('sy-bk').onclick=function(){$('b-exp').click()};
+$('sy-go').onclick=function(){refresh();setTimeout(gate,1500)};
 document.addEventListener('visibilitychange',function(){if(!document.hidden){gate();refresh()}});
 gate();refresh();
 rpc('app_config',{}).then(function(c){S.cfg={trial_days:+c.trial_days||30,price:c.price||'',phone:c.phone||'',name:c.pay_name||'',contact:c.contact||''};save();gate()}).catch(function(){});
@@ -528,38 +551,24 @@ $('k-h').onclick=function(){kt='h';renderKuusaa()};
 window.addEventListener('hashchange',route);
 route();
 document.documentElement.lang=S.lang||'om';buildUnits();walk();paintLang();
-let installPrompt = null;
-
-const installButton = document.getElementById("install-app");
-
-window.addEventListener("beforeinstallprompt", event => {
-  event.preventDefault();
-  installPrompt = event;
-  installButton.hidden = false;
-});
-
-installButton.onclick = async () => {
-  if (!installPrompt) {
-    alert("Chrome menu keessaa Add to Home screen filadhu.");
-    return;
-  }
-
-  installPrompt.prompt();
-  await installPrompt.userChoice;
-  installPrompt = null;
-  installButton.hidden = true;
-};
-
-window.addEventListener("appinstalled", () => {
-  installButton.hidden = true;
-});
-
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js")
-      .catch(error => console.error("SW error:", error));
-  });
+var installEv=null,instBtn=$('install-app'),inapp=$('inapp');
+var standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+var inAppBrowser=/FBAN|FBAV|Instagram|TikTok|Snapchat|MicroMessenger|Line\/|; wv\)/i.test(navigator.userAgent);
+function showInstall(){
+  if(standalone){instBtn.hidden=true;inapp.hidden=true;return}
+  if(inAppBrowser&&!isIOS){inapp.hidden=false;instBtn.hidden=true;return}
+  instBtn.hidden=false;inapp.hidden=true;
 }
+showInstall();
+window.addEventListener('beforeinstallprompt',function(ev){ev.preventDefault();installEv=ev;showInstall()});
+instBtn.onclick=function(){
+  if(installEv){installEv.prompt();installEv.userChoice.then(function(){installEv=null})}
+  else toast(isIOS?T('Safari keessatti Share tuqiitii "Add to Home Screen" filadhu.'):T('Chrome menu (⋮) tuqiitii "Install app" ykn "Add to Home screen" filadhu.'));
+};
+$('inapp-go').onclick=function(){location.href='intent://'+location.host+location.pathname+location.search+'#Intent;scheme=https;package=com.android.chrome;end'};
+window.addEventListener('appinstalled',function(){standalone=true;showInstall()});
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){})})}
 </script>
 </body>
 </html>
