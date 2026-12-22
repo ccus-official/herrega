@@ -86,9 +86,10 @@ nav a.on{color:var(--g);background:var(--gbg)}
 .langs{display:flex;gap:6px;margin-bottom:12px}
 .langs button{min-height:34px;padding:0 14px;border-radius:999px;border:0;background:var(--chip);font-size:13px;font-weight:700;cursor:pointer}
 .langs button[aria-pressed="true"]{background:var(--g);color:var(--on-g)}
+.chk main,.chk nav{visibility:hidden}
 </style>
 </head>
-<body>
+<body class="chk">
 <main>
 <section id="v-mana">
   <div class="langs" translate="no"><button data-lang="om">Oromoo</button><button data-lang="am">አማርኛ</button><button data-lang="en">English</button></div>
@@ -475,10 +476,33 @@ function devId(){try{var id=localStorage.getItem('herrega:id');if(!id){id='u'+Ma
 function rpc(n,b){return fetch(SB+'/rest/v1/rpc/'+n,{method:'POST',headers:{'Content-Type':'application/json','apikey':SK,'Authorization':'Bearer '+SK},body:JSON.stringify(b)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw j;return j})})}
 function dstr(ms){var d=new Date(ms);return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()}
 var payView=false;
-function nowMs(){var t=Date.now()+(S.off||0);if(S.seen&&t<S.seen)t=S.seen;return t}
+// Time can never go backwards: never earlier than the last time seen on this device nor the signed lease issue time.
+function nowMs(){var t=Date.now();if(LV&&t<LV.iat)t=LV.iat;if(S.seen&&t<S.seen)t=S.seen;return t}
+var PUB={"x": "-g7ywXkRrsu6ymvYVV1GCWMTimcKXadMMTNcTqOTBtw", "y": "KxPaDcRsBwe2QUcVYv1mUwHTWwYbOFLsMO6gHKeeqeE", "alg": "ES256", "crv": "P-256", "ext": true, "kty": "EC", "key_ops": ["verify"]};
+var pubKey=null,LV=null,lvChecked=false;
+function b64uBuf(x){x=x.replace(/-/g,'+').replace(/_/g,'/');while(x.length%4)x+='=';var b=atob(x),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function verifyLease(l){
+  if(!l||!l.payload||!l.sig||!window.crypto||!crypto.subtle)return Promise.resolve(null);
+  var run=pubKey?Promise.resolve(pubKey):crypto.subtle.importKey('jwk',PUB,{name:'ECDSA',namedCurve:'P-256'},false,['verify']).then(function(k){pubKey=k;return k});
+  return run.then(function(k){return crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,b64uBuf(l.sig),new TextEncoder().encode(l.payload))}).then(function(ok){
+    if(!ok)return null;
+    var p=JSON.parse(l.payload);
+    return(p&&p.d===devId()&&typeof p.exp==='number'&&typeof p.end==='number')?p:null;
+  }).catch(function(){return null});
+}
+function setLease(l){return verifyLease(l).then(function(p){LV=p;lvChecked=true;document.body.classList.remove('chk');gate();return p})}
+function fetchLease(){
+  return fetch(SB+'/functions/v1/lease',{method:'POST',headers:{'Content-Type':'application/json','apikey':SK},body:JSON.stringify({device_id:devId()})})
+  .then(function(r){return r.json()}).then(function(r){
+    if(!r||!r.registered||!r.payload||!r.sig)return null;
+    var was=S.paidUntil||0;
+    S.lease={payload:r.payload,sig:r.sig};S.ts=r.trial_start;S.paidUntil=r.paid_until||0;S.off=r.now-Date.now();S.syncAt=r.now;save();
+    return setLease(S.lease).then(function(){if((S.paidUntil||0)>was&&!$('lock').hidden)toast(T('Galatoomi! Premium banameera.'))});
+  }).catch(function(){});
+}
 function apply(r){
   if(!r||!r.registered)return false;
-  S.reg=1;S.ts=r.trial_start;S.paidUntil=r.paid_until||0;S.off=r.now-Date.now();S.syncAt=r.now;
+  S.reg=1;
   if(r.status==='rejected')S.reqStatus='rejected';
   else if(r.status==='pending'&&!S.reqSent){S.reqSent=Date.now();S.reqStatus=''}
   save();return true;
@@ -487,19 +511,21 @@ function gate(){
   var c=S.cfg||{},td=+c.trial_days||30,now=nowMs();
   if(now>(S.seen||0)){S.seen=now;save()}
   $('reg-p').textContent=T('Guyyaa {n} bilisaan fayyadami. Jalqabuuf maqaa fi lakkoofsa bilbilaa kee galchi.').replace('{n}',td);
-  if(!S.reg){$('reg').hidden=false;$('lock').hidden=true;$('m-trial').textContent='';return}
+  if(!S.reg){$('reg').hidden=false;$('lock').hidden=true;$('sync').hidden=true;$('m-trial').textContent='';return}
   $('reg').hidden=true;
-  var stale=!!S.syncAt&&(now-S.syncAt)>7*DAY;
-  $('sync').hidden=!stale;
-  if(stale){$('lock').hidden=true;return}
-  var tEnd=S.ts+td*DAY,pu=S.paidUntil||0,until=Math.max(tEnd,pu),open=now<until;
+  if(!lvChecked)return;
+  // Access is decided ONLY by the server-signed lease (LV). Local fields below are for display.
+  var st=!LV?'none':now<LV.exp?'open':now<LV.end?'stale':'closed';
+  $('sync').hidden=!(st==='none'||st==='stale');
+  if(st==='none'||st==='stale'){$('lock').hidden=true;$('m-trial').textContent='';return}
+  var open=st==='open',pu=S.paidUntil||0,tEnd=(S.ts||0)+td*DAY;
   $('lock').hidden=open&&!payView;$('l-close').hidden=!open;
   $('l-h').textContent=open?T('Kaffaltii ji’aa'):T('Yeroon bilisaa xumurameera');
   $('l-p').textContent=open?T('Yeroon bilisaa itti fufaa jira. Dursitee kaffaluu yoo barbaadde, asitti ni dandeessa.'):T('Yeroon bilisaa xumurameera. Itti fufuuf kaffaltii ji’aa kaffali.');
   var wt=!!S.reqSent&&S.reqStatus!=='rejected';
   $('l-form').hidden=wt;$('l-wait').hidden=!wt;
   if(S.reqStatus==='rejected'&&!wt)$('l-msg').textContent=T('Gaaffiin kee dhiifameera. Nu qunnamaa, ykn irra deebi’ii ergi.');
-  $('m-trial').textContent=open?(pu>tEnd?T('Premium hanga {d} tti.').replace('{d}',dstr(pu)):T('Yeroo bilisaa: guyyaa {n} hafeera.').replace('{n}',Math.ceil((until-now)/DAY))):'';
+  $('m-trial').textContent=open?(pu>tEnd?T('Premium hanga {d} tti.').replace('{d}',dstr(LV.end)):T('Yeroo bilisaa: guyyaa {n} hafeera.').replace('{n}',Math.max(1,Math.ceil((LV.end-now)/DAY)))):'';
   $('l-pay').textContent=(c.price?T('Kaffaltii:')+' '+(/^\d+$/.test(c.price)?c.price+' '+T('birrii'):c.price)+' '+T('ji’aaf.')+' ':'')+(c.phone?T('Telebirr:')+' '+c.phone+(c.name?' ('+c.name+')':'')+'.':T('Lakkoofsa Telebirr argachuuf nu qunnamaa.'));
 }
 $('reg-go').onclick=function(){
@@ -508,7 +534,7 @@ $('reg-go').onclick=function(){
   if(p.replace(/\D/g,'').length<9){$('reg-msg').textContent=T('Lakkoofsa bilbilaa sirrii galchi.');return}
   $('reg-msg').textContent=T('Mirkaneessaa jira...');
   rpc('register_member',{p_id:devId(),p_name:n,p_phone:p}).then(function(r){
-    apply(r);$('reg-msg').textContent='';gate();
+    apply(r);$('reg-msg').textContent=T('Mirkaneessaa jira...');fetchLease().then(function(){$('reg-msg').textContent='';gate()});
   }).catch(function(e){
     var m=e&&e.message;
     $('reg-msg').textContent=m==='invalid_phone'?T('Lakkoofsa bilbilaa sirrii miti (fkn 0911223344).'):m==='too_many_devices'?T('Lakkoofsa kanaan bilbila baay’ee galmaa’eera. Nu qunnamaa.'):m==='busy'?T('Yeroo muraasa booda irra deebi’ii yaali.'):T('Intarneetii sakatta’i, irra deebi’ii yaali.');
@@ -522,10 +548,8 @@ $('l-go').onclick=function(){
 };
 $('l-re').onclick=function(){S.reqSent=0;S.reqStatus='';save();gate()};
 function refresh(){
-  rpc('check_access',{p_id:devId()}).then(function(r){
-    var was=S.paidUntil||0;
-    if(apply(r)){gate();if((S.paidUntil||0)>was&&!$('lock').hidden)toast(T('Galatoomi! Premium banameera.'))}
-  }).catch(function(){});
+  rpc('check_access',{p_id:devId()}).then(function(r){apply(r);gate()}).catch(function(){});
+  fetchLease();
 }
 setInterval(function(){if(!$('lock').hidden||!$('reg').hidden)refresh()},15000);
 $('m-pay').onclick=function(){payView=true;gate();window.scrollTo(0,0)};
@@ -534,7 +558,10 @@ $('l-bk').onclick=function(){$('b-exp').click()};
 $('sy-bk').onclick=function(){$('b-exp').click()};
 $('sy-go').onclick=function(){refresh();setTimeout(gate,1500)};
 document.addEventListener('visibilitychange',function(){if(!document.hidden){gate();refresh()}});
-gate();refresh();
+setInterval(gate,60000);
+setInterval(function(){if(!document.hidden&&navigator.onLine!==false)fetchLease()},30*60*1000);
+if(S.lease){setLease(S.lease)}else{lvChecked=true;LV=null;document.body.classList.remove('chk');gate()}
+refresh();
 rpc('app_config',{}).then(function(c){S.cfg={trial_days:+c.trial_days||30,price:c.price||'',phone:c.phone||'',name:c.pay_name||'',contact:c.contact||''};save();gate()}).catch(function(){});
 (function(){
   try{
