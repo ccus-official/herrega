@@ -85,9 +85,9 @@ function load(){
     if(!d.requests.length){var em=document.createElement('p');em.className='mut';em.textContent='Gaaffiin hin jiru.';ql.appendChild(em)}
     d.requests.forEach(function(q){
       var bx=document.createElement('div');bx.style.cssText='border-top:1px solid var(--line);padding:10px 0';
-      var t=document.createElement('div');t.style.fontWeight='600';t.textContent=q.name+' - '+(q.phone.length===9?'0'+q.phone:q.phone);bx.appendChild(t);
+      var t=document.createElement('div');t.style.fontWeight='600';var ph0=function(x){x=x||'';return x.length===9?'0'+x:x};t.textContent=(q.pay_name||q.name)+' - '+ph0(q.pay_phone||q.phone);bx.appendChild(t);
       var m=document.createElement('div');m.className='mut';
-      m.textContent=fmtDate(q.created)+(q.ref?' · Ref: '+q.ref:'')+(q.status==='approved'?' · Mirkanaa’e (guyyaa '+q.days+')':q.status==='rejected'?' · Dhiifame':'');
+      m.textContent=fmtDate(q.created)+(q.ref?' · Transaction: '+q.ref:'')+(q.pay_name?' · Herrega: '+q.name+' ('+ph0(q.phone)+')':'')+(q.status==='approved'?' · Mirkanaa’e (guyyaa '+q.days+')':q.status==='rejected'?' · Dhiifame':'');
       bx.appendChild(m);
       if(q.status==='pending'){
         var ok=document.createElement('button');ok.textContent='Mirkaneessi (ji’a 1)';ok.onclick=function(){decide(q.id,'approve',30)};bx.appendChild(ok);
