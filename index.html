@@ -87,6 +87,8 @@ nav a.on{color:var(--g);background:var(--gbg)}
 .langs button{min-height:34px;padding:0 14px;border-radius:999px;border:0;background:var(--chip);font-size:13px;font-weight:700;cursor:pointer}
 .langs button[aria-pressed="true"]{background:var(--g);color:var(--on-g)}
 .chk main,.chk nav{visibility:hidden}
+.paybox{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:14px 16px;margin-top:14px}
+.pend{display:inline-block;margin-top:16px;padding:4px 14px;border-radius:999px;font-weight:700;font-size:14px;background:color-mix(in srgb,var(--gold) 28%,transparent);color:var(--ink)}
 </style>
 </head>
 <body class="chk">
@@ -128,16 +130,16 @@ nav a.on{color:var(--g);background:var(--gbg)}
   <div class="chips" id="a-cats"></div>
   <div id="a-stock" hidden>
     <label for="a-item">Maqaa meeshaa (kuusaa to’achuuf)</label>
-    <input id="a-item" type="text" list="a-items" placeholder="Ashaboo" autocomplete="off">
+    <input id="a-item" type="text" list="a-items" placeholder="" autocomplete="off">
     <datalist id="a-items"></datalist>
     <label for="a-qty">Baay’ina</label>
-    <input id="a-qty" type="number" inputmode="decimal" min="0" step="any" placeholder="10">
+    <input id="a-qty" type="number" inputmode="decimal" min="0" step="any" placeholder="">
     <label for="a-unit">Safartuu</label>
     <select id="a-unit"></select>
     <p class="mut" id="a-total" style="margin-top:8px;font-weight:600"></p>
   </div>
   <label for="a-amt">Birr</label>
-  <input id="a-amt" class="amt" type="number" inputmode="numeric" min="0" placeholder="1200">
+  <input id="a-amt" class="amt" type="number" inputmode="numeric" min="0" placeholder="">
   <p class="err" id="a-err"></p>
   <label for="a-date">Guyyaa</label>
   <input id="a-date" type="date">
@@ -201,17 +203,22 @@ nav a.on{color:var(--g);background:var(--gbg)}
     <button class="back" id="l-close" hidden>Cufi</button>
     <h1 id="l-h">Yeroon bilisaa xumurameera</h1>
     <p id="l-p">Yeroon bilisaa xumurameera. Itti fufuuf kaffaltii ji’aa kaffali.</p>
-    <p id="l-pay" style="font-weight:600"></p>
+    <div class="paybox"><p class="mut">Dura Telebirr’iin kana irratti kaffali:</p><p id="l-pay" style="font-weight:700;font-size:18px;margin-top:6px"></p></div>
     <div id="l-form">
-    <p class="mut">Kaffaltee booda lakkoofsa mirkaneessaa Telebirr (yoo qabaatte) galchii gaaffii ergi. Admin yeroo mirkaneessu app ofumaan banama.</p>
-    <label for="l-ref">Lakkoofsa mirkaneessaa Telebirr (hin dirqamu)</label>
-    <input id="l-ref" type="text" autocomplete="off">
-    <button class="btn in" id="l-go" style="margin-top:14px">Gaaffii ergi</button>
-    <p class="err" id="l-msg" role="status"></p>
+      <p class="mut" style="margin-top:16px">Achiin booda odeeffannoo kana guuti:</p>
+      <label for="l-name">Maqaa</label>
+      <input id="l-name" type="text" autocomplete="name">
+      <label for="l-ph">Lakkoofsa bilbilaa</label>
+      <input id="l-ph" type="tel" inputmode="tel">
+      <label for="l-ref">Lakkoofsa transaction (Telebirr)</label>
+      <input id="l-ref" type="text" autocomplete="off">
+      <button class="btn in" id="l-go" style="margin-top:14px">Ergi</button>
+      <p class="err" id="l-msg" role="status"></p>
     </div>
     <div id="l-wait" hidden>
-      <p style="font-weight:600;margin-top:16px">Gaaffiin kee ergameera.</p>
-      <p class="mut">Admin mirkaneessuu eegi. Mirkanaa’ee yeroo, app ofumaan banama.</p>
+      <span class="pend">Pending</span>
+      <p style="font-weight:600;margin-top:10px">Gaaffiin kee ergameera.</p>
+      <p class="mut" id="l-wait-p"></p>
       <button class="btn" id="l-re" style="margin-top:10px">Irra deebi’ii ergi</button>
     </div>
     <p class="mut" style="margin-top:22px">Galmeen kee hin dhabamne. Back-up gochuu dandeessa:</p>
@@ -253,6 +260,14 @@ I18.am['Irra deebi’ii ilaali']='እንደገና ሞክር';I18.en['Irra deebi�
 I18.am['Lakkoofsa kanaan bilbila baay’ee galmaa’eera. Nu qunnamaa.']='በዚህ ስልክ ቁጥር ብዙ ስልኮች ተመዝግበዋል። ያግኙን።';I18.en['Lakkoofsa kanaan bilbila baay’ee galmaa’eera. Nu qunnamaa.']='Too many phones are registered with this number. Please contact us.';
 I18.am['Yeroo muraasa booda irra deebi’ii yaali.']='ከጥቂት ጊዜ በኋላ እንደገና ሞክር።';I18.en['Yeroo muraasa booda irra deebi’ii yaali.']='Please try again in a few minutes.';
 I18.am['g']='ግ';I18.en['g']='g';I18.am['darzan']='ደርዘን';I18.en['darzan']='dozen';
+I18.am['Dura Telebirr’iin kana irratti kaffali:']='መጀመሪያ በቴሌብር ወደዚህ ክፈል፦';I18.en['Dura Telebirr’iin kana irratti kaffali:']='First, pay with Telebirr to:';
+I18.am['Achiin booda odeeffannoo kana guuti:']='ከዚያ ይህን መረጃ ሙላ፦';I18.en['Achiin booda odeeffannoo kana guuti:']='Then fill in these details:';
+I18.am['Lakkoofsa transaction (Telebirr)']='የግብይት ቁጥር (ቴሌብር)';I18.en['Lakkoofsa transaction (Telebirr)']='Transaction number (Telebirr)';
+I18.am['Ergi']='ላክ';I18.en['Ergi']='Send';
+I18.am['Pending']='በመጠባበቅ ላይ';I18.en['Pending']='Pending';
+I18.am['Admin hanga mirkaneessutti app hin banamu.']='አስተዳዳሪው እስኪያረጋግጥ መተግበሪያው አይከፈትም።';I18.en['Admin hanga mirkaneessutti app hin banamu.']='The app will not open until the admin confirms.';
+I18.am['Admin yeroo mirkaneessu ji’a 1 itti dabalama.']='አስተዳዳሪው ሲያረጋግጥ 1 ወር ይጨመራል።';I18.en['Admin yeroo mirkaneessu ji’a 1 itti dabalama.']='When the admin confirms, 1 month is added.';
+I18.am['Maqaa, lakkoofsa bilbilaa fi lakkoofsa transaction galchi.']='ስም፣ ስልክ ቁጥርና የግብይት ቁጥር አስገባ።';I18.en['Maqaa, lakkoofsa bilbilaa fi lakkoofsa transaction galchi.']='Enter your name, phone number and transaction number.';
 function T(s){var d=I18[S.lang];return(d&&d[s])||s}
 var ORIG=new WeakMap();
 function walk(){
@@ -530,6 +545,9 @@ function gate(){
   $('l-p').textContent=open?T('Yeroon bilisaa itti fufaa jira. Dursitee kaffaluu yoo barbaadde, asitti ni dandeessa.'):T('Yeroon bilisaa xumurameera. Itti fufuuf kaffaltii ji’aa kaffali.');
   var wt=!!S.reqSent&&S.reqStatus!=='rejected';
   $('l-form').hidden=wt;$('l-wait').hidden=!wt;
+  $('l-wait-p').textContent=open?T('Admin yeroo mirkaneessu ji’a 1 itti dabalama.'):T('Admin hanga mirkaneessutti app hin banamu.');
+  if(!$('l-name').value)$('l-name').value=S.mn||'';
+  if(!$('l-ph').value)$('l-ph').value=S.mp||'';
   if(S.reqStatus==='rejected'&&!wt)$('l-msg').textContent=T('Gaaffiin kee dhiifameera. Nu qunnamaa, ykn irra deebi’ii ergi.');
   $('m-trial').textContent=open?(pu>tEnd?T('Premium hanga {d} tti.').replace('{d}',dstr(LV.end)):T('Yeroo bilisaa: guyyaa {n} hafeera.').replace('{n}',Math.max(1,Math.ceil((LV.end-now)/DAY)))):'';
   $('l-pay').textContent=(c.price?T('Kaffaltii:')+' '+(/^\d+$/.test(c.price)?c.price+' '+T('birrii'):c.price)+' '+T('ji’aaf.')+' ':'')+(c.phone?T('Telebirr:')+' '+c.phone+(c.name?' ('+c.name+')':'')+'.':T('Lakkoofsa Telebirr argachuuf nu qunnamaa.'));
@@ -540,16 +558,18 @@ $('reg-go').onclick=function(){
   if(p.replace(/\D/g,'').length<9){$('reg-msg').textContent=T('Lakkoofsa bilbilaa sirrii galchi.');return}
   $('reg-msg').textContent=T('Mirkaneessaa jira...');
   rpc('register_member',{p_id:devId(),p_name:n,p_phone:p}).then(function(r){
-    apply(r);$('reg-msg').textContent=T('Mirkaneessaa jira...');fetchLease().then(function(){$('reg-msg').textContent='';gate()});
+    S.mn=n;S.mp=p;apply(r);$('reg-msg').textContent=T('Mirkaneessaa jira...');fetchLease().then(function(){$('reg-msg').textContent='';gate()});
   }).catch(function(e){
     var m=e&&e.message;
     $('reg-msg').textContent=m==='invalid_phone'?T('Lakkoofsa bilbilaa sirrii miti (fkn 0911223344).'):m==='too_many_devices'?T('Lakkoofsa kanaan bilbila baay’ee galmaa’eera. Nu qunnamaa.'):m==='busy'?T('Yeroo muraasa booda irra deebi’ii yaali.'):T('Intarneetii sakatta’i, irra deebi’ii yaali.');
   });
 };
 $('l-go').onclick=function(){
+  var n=$('l-name').value.trim(),p=$('l-ph').value.trim(),r=$('l-ref').value.trim();
+  if(n.length<2||p.replace(/\D/g,'').length<9||r.length<4){$('l-msg').textContent=T('Maqaa, lakkoofsa bilbilaa fi lakkoofsa transaction galchi.');return}
   $('l-msg').textContent=T('Ergaa jira...');
-  rpc('request_access',{p_id:devId(),p_ref:$('l-ref').value.trim()}).then(function(){
-    S.reqSent=Date.now();S.reqStatus='';save();$('l-msg').textContent='';gate();
+  rpc('request_access',{p_id:devId(),p_ref:r,p_pname:n,p_pphone:p}).then(function(){
+    S.reqSent=Date.now();S.reqStatus='';save();$('l-msg').textContent='';$('l-ref').value='';gate();
   }).catch(function(){$('l-msg').textContent=T('Erguun hin danda’amne. Intarneetii sakatta’i, irra deebi’ii yaali.')});
 };
 $('l-re').onclick=function(){S.reqSent=0;S.reqStatus='';save();gate()};
